@@ -1,0 +1,4626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SIMIRE — 1º SMR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@700&family=Cinzel:wght@700;900&family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@700;800&family=Orbitron:wght@700;900&family=Playfair+Display:wght@700;900&family=Press+Start+2P&family=Righteous&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. VARIABLES LIQUID GLASS (MACOS / IOS 27) Y AJUSTE ESTRICTO 100DVH
+       ========================================================================== */
+    :root {
+      --text-main: #ffffff;
+      --text-soft: rgba(255, 255, 255, 0.90);
+      --text-muted: rgba(255, 255, 255, 0.66);
+
+      /* Cristal translúcido equilibrado sobre fotografía atmosférica */
+      --glass-bg: rgba(14, 17, 27, 0.42);
+      --glass-bg-strong: rgba(12, 15, 25, 0.54);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-border-strong: rgba(255, 255, 255, 0.36);
+      --glass-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+
+      --accent-pink: #f9a8d4;
+      --accent-purple: #c4b5fd;
+      --accent-cyan: #7dd3fc;
+      --accent-peach: #fdba74;
+
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-pill: 999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      overflow: hidden;
+      background-color: #090b12;
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       2. FOTOGRAFÍA DE FONDO ESTÉTICA DIFUMINADA + FALLBACK SVG
+       ========================================================================== */
+    .wallpaper-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .wallpaper-photo {
+      position: absolute;
+      inset: -12px;
+      width: calc(100% + 24px);
+      height: calc(100% + 24px);
+      object-fit: cover;
+      filter: blur(5px) brightness(0.86) saturate(122%);
+      transform: scale(1.02);
+      transition: opacity 0.45s ease;
+    }
+
+    .wallpaper-fallback {
+      position: absolute;
+      inset: -12px;
+      width: calc(100% + 24px);
+      height: calc(100% + 24px);
+      filter: blur(7px) brightness(0.9) saturate(125%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .wallpaper-fallback.visible {
+      opacity: 1;
+    }
+
+    .wallpaper-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(8, 10, 17, 0.22) 0%,
+        rgba(8, 10, 17, 0.30) 55%,
+        rgba(8, 10, 17, 0.38) 100%
+      );
+    }
+
+    /* ==========================================================================
+       3. CONTENEDOR PRINCIPAL COMPACTO 100DVH CON MARGEN EXTERIOR
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100vw;
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      padding-top: max(clamp(8px, 1.3vmin, 18px), env(safe-area-inset-top));
+      padding-right: max(clamp(8px, 1.3vmin, 18px), env(safe-area-inset-right));
+      padding-bottom: max(clamp(8px, 1.3vmin, 18px), env(safe-area-inset-bottom));
+      padding-left: max(clamp(8px, 1.3vmin, 18px), env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: clamp(7px, 1.1vmin, 14px);
+      overflow: hidden;
+    }
+
+    .glass-card {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      border-radius: clamp(14px, 2vmin, 24px);
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* ==========================================================================
+       4. CABECERA SUPERIOR COMPACTA (SIN BOTONES DE EDICIÓN/FONDO)
+       ========================================================================== */
+    .top-bar {
+      flex-shrink: 0;
+      padding: clamp(5px, 0.85vh, 10px) clamp(10px, 1.4vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(6px, 1vw, 12px);
+      background: var(--glass-bg-strong);
+      overflow: hidden;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: clamp(6px, 1vw, 12px);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .simire-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: clamp(5px, 0.7vw, 8px);
+      font-size: clamp(0.82rem, 1.4vmin, 1.3rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, #ffffff 15%, var(--accent-cyan) 65%, var(--accent-pink) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      flex-shrink: 0;
+    }
+
+    .simire-badge-dot {
+      width: clamp(6px, 0.85vmin, 9px);
+      height: clamp(6px, 0.85vmin, 9px);
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-pink));
+      box-shadow: 0 0 12px rgba(125, 211, 252, 0.85);
+      flex-shrink: 0;
+    }
+
+    .course-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: clamp(2px, 0.35vh, 4px) clamp(7px, 0.9vw, 11px);
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: clamp(0.58rem, 0.95vmin, 0.8rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .live-date {
+      font-size: clamp(0.58rem, 0.95vmin, 0.82rem);
+      font-weight: 500;
+      color: var(--text-soft);
+      text-transform: capitalize;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: clamp(5px, 0.7vw, 8px);
+      flex-shrink: 0;
+    }
+
+    .settings-mini-btn {
+      width: clamp(24px, 2.8vmin, 32px);
+      height: clamp(24px, 2.8vmin, 32px);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.10);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .settings-mini-btn:hover {
+      background: rgba(255, 255, 255, 0.20);
+      border-color: rgba(255, 255, 255, 0.40);
+      transform: rotate(25deg);
+    }
+
+    .settings-mini-btn svg {
+      width: clamp(12px, 1.4vmin, 15px);
+      height: clamp(12px, 1.4vmin, 15px);
+    }
+
+    .calendar-header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: clamp(4px, 0.5vw, 6px);
+      height: clamp(24px, 2.8vmin, 32px);
+      padding: 0 clamp(8px, 0.95vw, 12px);
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(125, 211, 252, 0.36);
+      background: rgba(14, 165, 233, 0.22);
+      color: #ffffff;
+      font-size: clamp(0.58rem, 0.88vmin, 0.78rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .calendar-header-btn:hover {
+      background: rgba(14, 165, 233, 0.36);
+      border-color: rgba(125, 211, 252, 0.65);
+      transform: translateY(-1px);
+    }
+
+    .calendar-header-btn svg {
+      width: clamp(11px, 1.3vmin, 14px);
+      height: clamp(11px, 1.3vmin, 14px);
+      flex-shrink: 0;
+    }
+
+    .clock-header-btn {
+      border-color: rgba(249, 168, 212, 0.36);
+      background: rgba(244, 114, 182, 0.20);
+    }
+
+    .clock-header-btn:hover {
+      background: rgba(244, 114, 182, 0.34);
+      border-color: rgba(249, 168, 212, 0.65);
+    }
+
+    .live-clock {
+      padding: 4px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      font-size: clamp(1.02rem, 1.4vw, 1.32rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       5. GRID PRINCIPAL (ORDENADOR > 860PX)
+       ========================================================================== */
+    .main-grid {
+      flex: 1;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.88fr) minmax(0, 0.78fr);
+      gap: clamp(10px, 1.3vw, 15px);
+    }
+
+    /* ==========================================================================
+       6. TARJETA DEL HORARIO SEMANAL 1º SMR
+       ========================================================================== */
+    .schedule-panel {
+      padding: clamp(12px, 1.5vw, 18px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(9px, 1.1vh, 13px);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(0.88rem, 1.05vw, 1.02rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-title svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .schedule-hint {
+      font-size: clamp(0.68rem, 0.8vw, 0.76rem);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Pestañas táctiles para móvil (<= 860px) */
+    .mobile-day-tabs {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    .mobile-day-btn {
+      flex: 1;
+      padding: 6px 4px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .mobile-day-btn.is-today-tab {
+      color: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.65);
+    }
+
+    .mobile-day-btn.active {
+      background: #ffffff;
+      color: #0e111a;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    /* --- CUADRÍCULA SEMANAL DE ESCRITORIO (> 860px) --- */
+    .desktop-week-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      /* Columna izquierda amplia (114px) para que la hora nunca se salga ni se doble */
+      grid-template-columns: 114px repeat(5, minmax(0, 1fr));
+      gap: clamp(7px, 0.85vw, 10px);
+    }
+
+    .time-axis-col {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 0.75vh, 8px);
+      min-height: 0;
+    }
+
+    /* Columna de cada día: iluminada al completo cuando es HOY */
+    .day-column {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 0.75vh, 8px);
+      min-height: 0;
+      padding: 4px;
+      margin: -4px;
+      border-radius: var(--radius-lg);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .day-column.is-today-col {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(125, 211, 252, 0.12) 50%,
+        rgba(249, 168, 212, 0.12) 100%
+      );
+      box-shadow:
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.45),
+        0 0 24px rgba(125, 211, 252, 0.18);
+    }
+
+    .col-header-spacer {
+      height: 32px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .day-col-header {
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: clamp(0.74rem, 0.88vw, 0.84rem);
+      font-weight: 700;
+    }
+
+    .day-column.is-today-col .day-col-header {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: rgba(255, 255, 255, 0.55);
+      color: #ffffff;
+    }
+
+    .today-badge {
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      background: #ffffff;
+      color: #0e111b;
+      font-size: 0.60rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Celda de hora perfectamente centrada dentro de su cuadrado */
+    .time-slot-box {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      background: rgba(0, 0, 0, 0.30);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: clamp(0.68rem, 0.78vw, 0.76rem);
+      font-weight: 700;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .time-slot-box.is-break {
+      flex: 0.52;
+      color: var(--text-soft);
+      font-size: clamp(0.64rem, 0.74vw, 0.72rem);
+    }
+
+    /* Tarjeta de asignatura con color completo y cursor de información */
+    .subject-tile {
+      flex: 1;
+      min-height: 0;
+      border-radius: var(--radius-md);
+      background: var(--card-bg, rgba(255, 255, 255, 0.10));
+      border: 1px solid var(--card-border, rgba(255, 255, 255, 0.24));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      padding: 4px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+      overflow: hidden;
+    }
+
+    .subject-tile:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px) scale(1.015);
+      box-shadow: 0 8px 18px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      z-index: 2;
+    }
+
+    .subject-tile.is-current-slot {
+      box-shadow: 0 0 0 2px #ffffff, 0 8px 20px -4px rgba(0, 0, 0, 0.5);
+    }
+
+    .subject-tile.is-break {
+      flex: 0.52;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      box-shadow: none;
+      align-items: center;
+      text-align: center;
+      cursor: default;
+      padding: 2px 6px;
+    }
+
+    .subject-tile.is-break:hover {
+      filter: none;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .subject-tile.is-free-slot,
+    .mobile-class-card.is-free-slot {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      box-shadow: none;
+    }
+
+    .subject-tile.is-free-slot .subject-title,
+    .mobile-class-card.is-free-slot .mobile-card-title {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .subject-tile-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .subject-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--card-dot, #ffffff);
+      box-shadow: 0 0 7px var(--card-dot, #ffffff);
+      flex-shrink: 0;
+    }
+
+    .subject-title {
+      font-size: clamp(0.70rem, 0.84vw, 0.80rem);
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .subject-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: clamp(0.60rem, 0.72vw, 0.68rem);
+      color: rgba(255, 255, 255, 0.90);
+      font-weight: 600;
+    }
+
+    .room-tag {
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-weight: 700;
+      font-size: 0.59rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .break-label {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       6.5 FRANJAS EXTRA DESPLEGABLES (TOTALMENTE TRANSPARENTES) Y BOTÓN FLECHA
+       ========================================================================== */
+    .subject-tile.is-extra-slot,
+    .mobile-class-card.is-extra-slot,
+    .time-slot-box.is-extra-slot {
+      background: transparent !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      box-shadow: none !important;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .subject-tile.is-extra-slot:hover {
+      background: rgba(255, 255, 255, 0.05) !important;
+      border-color: rgba(255, 255, 255, 0.32) !important;
+    }
+
+    .subject-tile.is-extra-slot.is-current-slot,
+    .mobile-class-card.is-extra-slot.is-current-slot {
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75) !important;
+    }
+
+    .subject-tile.is-extra-slot .subject-dot,
+    .mobile-class-card.is-extra-slot .subject-dot {
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: none;
+    }
+
+    .subject-tile.is-extra-slot .room-tag,
+    .mobile-class-card.is-extra-slot .room-tag {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    /* Compactado automático cuando se despliegan las 2 franjas extra para mantener 100dvh */
+    .schedule-panel.has-extra .desktop-week-grid,
+    .schedule-panel.has-extra .time-axis-col,
+    .schedule-panel.has-extra .day-column {
+      gap: clamp(3px, 0.45vh, 5px);
+    }
+
+    .schedule-panel.has-extra .subject-tile {
+      padding: 2px 7px;
+    }
+
+    .schedule-panel.has-extra .subject-title {
+      font-size: clamp(0.65rem, 0.76vw, 0.74rem);
+    }
+
+    .schedule-panel.has-extra .subject-meta {
+      font-size: clamp(0.56rem, 0.66vw, 0.62rem);
+    }
+
+    .schedule-panel.has-extra .time-slot-box {
+      font-size: clamp(0.63rem, 0.72vw, 0.71rem);
+    }
+
+    /* Botón inferior con flecha elegante para desplegar/ocultar 2 asignaturas extra */
+    .extra-toggle-btn {
+      flex-shrink: 0;
+      width: 100%;
+      height: 24px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .extra-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+    }
+
+    .extra-toggle-btn svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .extra-toggle-btn[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    .extra-toggle-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* --- LISTA DE UN DÍA EN MÓVIL (<= 860px) --- */
+    .mobile-day-list {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      gap: 7px;
+      padding: 4px;
+      border-radius: var(--radius-lg);
+    }
+
+    .mobile-day-list.is-today-mobile {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(125, 211, 252, 0.08));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+    }
+
+    .mobile-class-card {
+      flex: 1;
+      min-height: 0;
+      border-radius: var(--radius-md);
+      background: var(--card-bg, rgba(255, 255, 255, 0.10));
+      border: 1px solid var(--card-border, rgba(255, 255, 255, 0.24));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .mobile-class-card.is-current-slot {
+      box-shadow: 0 0 0 2px #ffffff, 0 6px 16px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    .mobile-class-card.is-break {
+      flex: 0.55;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .mobile-card-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mobile-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mobile-card-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-card-sub {
+      font-size: 0.68rem;
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-card-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .mobile-card-time {
+      font-size: 0.70rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       7. COLUMNA LATERAL: EN CURSO (CON CUENTA ATRÁS MIN/SEG) + SIGUIENTE + AVISOS
+       ========================================================================== */
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(7px, 1.1vmin, 14px);
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* Tarjeta 1: En curso + Cuenta atrás + Siguiente */
+    .now-panel {
+      padding: clamp(7px, 1.05vmin, 14px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.7vh, 8px);
+      background: var(--glass-bg-strong);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .now-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: clamp(0.54rem, 0.76vmin, 0.68rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-cyan);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .pulse-dot {
+      width: clamp(5px, 0.65vmin, 7px);
+      height: clamp(5px, 0.65vmin, 7px);
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px #4ade80;
+      flex-shrink: 0;
+    }
+
+    .countdown-pill {
+      padding: 2px clamp(6px, 0.75vw, 9px);
+      border-radius: var(--radius-pill);
+      background: rgba(125, 211, 252, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      font-size: clamp(0.54rem, 0.76vmin, 0.68rem);
+      font-weight: 800;
+      color: #e0f2fe;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .now-current-box {
+      padding: clamp(5px, 0.75vh, 8px) clamp(7px, 0.85vw, 10px);
+      border-radius: clamp(8px, 1vmin, 13px);
+      background: var(--now-bg, rgba(14, 165, 233, 0.28));
+      border: 1px solid var(--now-border, rgba(125, 211, 252, 0.50));
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .now-current-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .now-title {
+      font-size: clamp(0.66rem, 1vmin, 0.94rem);
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .now-sub {
+      font-size: clamp(0.54rem, 0.76vmin, 0.68rem);
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: clamp(4px, 0.48vh, 5px);
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple), var(--accent-cyan));
+      transition: width 0.5s linear;
+    }
+
+    /* Bloque integrado de Asignatura Siguiente */
+    .next-class-box {
+      padding: clamp(4px, 0.65vh, 7px) clamp(7px, 0.85vw, 10px);
+      border-radius: clamp(8px, 1vmin, 13px);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .next-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .next-tag {
+      padding: 1px clamp(5px, 0.6vw, 7px);
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.14);
+      font-size: clamp(0.48rem, 0.65vmin, 0.58rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .next-name {
+      font-size: clamp(0.58rem, 0.82vmin, 0.74rem);
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .next-time {
+      font-size: clamp(0.54rem, 0.76vmin, 0.68rem);
+      font-weight: 700;
+      color: var(--text-soft);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Tarjeta 2: Exámenes 1º SMR con scroll táctil, rueda y arrastre de ratón */
+    .notices-panel {
+      flex: 1;
+      min-height: 0;
+      padding: clamp(7px, 1.05vmin, 14px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(5px, 0.7vh, 8px);
+      overflow: hidden;
+    }
+
+    .notices-panel .panel-header > span {
+      font-size: clamp(0.52rem, 0.74vmin, 0.66rem) !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .notices-list {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.6vh, 7px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      cursor: grab;
+      padding-right: 3px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+    }
+
+    .notices-list.is-dragging {
+      cursor: grabbing;
+      scroll-behavior: auto;
+    }
+
+    .notices-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .notices-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .notices-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.26);
+      border-radius: 999px;
+    }
+
+    .notices-list::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .notice-item {
+      flex-shrink: 0;
+      border-radius: clamp(8px, 1vmin, 13px);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: clamp(5px, 0.65vh, 7px) clamp(7px, 0.8vw, 10px);
+      display: flex;
+      align-items: center;
+      gap: clamp(5px, 0.65vw, 8px);
+      min-width: 0;
+      overflow: hidden;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .notice-item:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .pastel-badge {
+      padding: 2px clamp(5px, 0.65vw, 8px);
+      border-radius: var(--radius-pill);
+      font-size: clamp(0.5rem, 0.7vmin, 0.63rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-pink {
+      background: rgba(244, 114, 182, 0.28);
+      border: 1px solid rgba(249, 168, 212, 0.55);
+      color: #fce7f3;
+    }
+
+    .badge-purple {
+      background: rgba(139, 92, 246, 0.28);
+      border: 1px solid rgba(196, 181, 253, 0.55);
+      color: #ede9fe;
+    }
+
+    .badge-cyan {
+      background: rgba(14, 165, 233, 0.28);
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      color: #e0f2fe;
+    }
+
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.28);
+      border: 1px solid rgba(253, 186, 116, 0.55);
+      color: #fef3c7;
+    }
+
+    .badge-emerald {
+      background: rgba(16, 185, 129, 0.28);
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      color: #d1fae5;
+    }
+
+    .notice-text {
+      font-size: clamp(0.56rem, 0.78vmin, 0.71rem);
+      line-height: 1.25;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .notice-text strong {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    /* Tarjeta 3: Accesos Rápidos con scroll táctil, rueda y arrastre */
+    .quick-panel {
+      flex: 0.76;
+      min-height: 0;
+      padding: clamp(7px, 1.05vmin, 14px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(5px, 0.7vh, 8px);
+      overflow: hidden;
+    }
+
+    .quick-panel .panel-header > span {
+      font-size: clamp(0.52rem, 0.74vmin, 0.66rem) !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .quick-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: max-content;
+      gap: clamp(5px, 0.65vmin, 8px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      cursor: grab;
+      padding-right: 3px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+    }
+
+    .quick-grid.is-dragging {
+      cursor: grabbing;
+      scroll-behavior: auto;
+    }
+
+    .quick-grid::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .quick-grid::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .quick-grid::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.26);
+      border-radius: 999px;
+    }
+
+    .quick-grid::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .quick-btn {
+      display: flex;
+      align-items: center;
+      gap: clamp(5px, 0.6vw, 8px);
+      padding: clamp(5px, 0.65vh, 8px) clamp(6px, 0.75vw, 10px);
+      border-radius: clamp(8px, 1vmin, 13px);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+      text-align: left;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .quick-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    .quick-icon {
+      width: clamp(19px, 2.2vmin, 26px);
+      height: clamp(19px, 2.2vmin, 26px);
+      border-radius: clamp(6px, 0.7vmin, 8px);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .quick-icon svg {
+      width: clamp(11px, 1.2vmin, 14px);
+      height: clamp(11px, 1.2vmin, 14px);
+    }
+
+    .quick-label {
+      font-size: clamp(0.55rem, 0.8vmin, 0.78rem);
+      font-weight: 700;
+      line-height: 1.15;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    /* ==========================================================================
+       8. TOOLTIP FLOTANTE LIQUID GLASS AL PASAR EL CURSOR POR CADA ASIGNATURA
+       ========================================================================== */
+    .subject-tooltip {
+      position: fixed;
+      z-index: 90;
+      width: min(300px, calc(100vw - 24px));
+      padding: 13px 15px;
+      border-radius: 18px;
+      background: rgba(14, 17, 28, 0.90);
+      backdrop-filter: blur(26px) saturate(195%);
+      -webkit-backdrop-filter: blur(26px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px) scale(0.97);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .subject-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .tt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tt-acronym {
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--tt-bg, rgba(125, 211, 252, 0.3));
+      border: 1px solid var(--tt-border, rgba(125, 211, 252, 0.6));
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+    }
+
+    .tt-time {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .tt-details {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    .tt-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tt-row span:first-child {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .tt-row strong {
+      color: #ffffff;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* ==========================================================================
+       9. MODAL FLOTANTE LIQUID GLASS PARA RECURSOS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(7, 9, 14, 0.50);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .glass-modal {
+      width: min(410px, 100%);
+      border-radius: var(--radius-xl);
+      background: rgba(20, 22, 34, 0.88);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-desc {
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text-soft);
+    }
+
+    .modal-code-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ==========================================================================
+       9.5 POPOVER DE AJUSTES (SLIDER DE OPACIDAD + EJEMPLO EN VIVO AL LADO)
+       ========================================================================== */
+    .settings-popover {
+      position: fixed;
+      top: 64px;
+      right: clamp(12px, 2vw, 24px);
+      z-index: 85;
+      width: min(390px, calc(100vw - 24px));
+      padding: 15px 16px;
+      border-radius: 22px;
+      background: rgba(16, 19, 30, 0.86);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px) scale(0.97);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .settings-popover.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .settings-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+    }
+
+    .settings-body {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .opacity-control {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .opacity-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .opacity-value-badge {
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(125, 211, 252, 0.20);
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      color: #e0f2fe;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.70rem;
+    }
+
+    .glass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .glass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--accent-cyan);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .glass-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--accent-cyan);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .opacity-preview-stage {
+      position: relative;
+      height: 74px;
+      border-radius: 15px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: linear-gradient(135deg, #38bdf8 0%, #c084fc 52%, #fb7185 100%);
+      padding: 8px;
+      display: grid;
+      place-items: center;
+    }
+
+    .opacity-preview-card {
+      width: 100%;
+      height: 100%;
+      border-radius: 11px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .opacity-preview-tag {
+      font-size: 0.60rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-cyan);
+    }
+
+    .opacity-preview-text {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       10. ADAPTACIÓN RESPONSIVE MÓVIL (MAX-WIDTH: 860PX — FLUIDA Y SIN DESBORDES)
+       ========================================================================== */
+    @media (max-width: 860px) {
+      .app-shell {
+        width: 100vw;
+        max-width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        padding-top: max(clamp(4px, 1vh, 10px), env(safe-area-inset-top));
+        padding-right: max(clamp(5px, 1.8vw, 10px), env(safe-area-inset-right));
+        padding-bottom: max(clamp(4px, 1vh, 10px), env(safe-area-inset-bottom));
+        padding-left: max(clamp(5px, 1.8vw, 10px), env(safe-area-inset-left));
+        gap: clamp(4px, 0.85vh, 8px);
+        overflow: hidden;
+      }
+
+      .glass-card {
+        border-radius: clamp(12px, 2.8vw, 18px);
+      }
+
+      .top-bar {
+        padding: clamp(4px, 0.7vh, 7px) clamp(7px, 2vw, 11px);
+        gap: clamp(4px, 1vw, 7px);
+      }
+
+      .live-date,
+      .schedule-panel .panel-header {
+        display: none;
+      }
+
+      .brand-group {
+        gap: clamp(4px, 1.2vw, 8px);
+      }
+
+      .simire-logo {
+        font-size: clamp(0.74rem, min(3.4vw, 2.1vh), 1rem);
+        gap: 4px;
+      }
+
+      .simire-badge-dot {
+        width: clamp(5px, 1.4vw, 7px);
+        height: clamp(5px, 1.4vw, 7px);
+      }
+
+      .course-pill {
+        padding: 1px clamp(5px, 1.5vw, 8px);
+        font-size: clamp(0.5rem, min(2.1vw, 1.4vh), 0.66rem);
+      }
+
+      .settings-mini-btn {
+        width: clamp(22px, min(5.6vw, 3.2vh), 28px);
+        height: clamp(22px, min(5.6vw, 3.2vh), 28px);
+      }
+
+      .settings-mini-btn svg {
+        width: clamp(11px, min(2.8vw, 1.6vh), 14px);
+        height: clamp(11px, min(2.8vw, 1.6vh), 14px);
+      }
+
+      .calendar-header-btn {
+        height: clamp(22px, min(5.6vw, 3.2vh), 28px);
+        padding: 0 clamp(6px, 1.8vw, 9px);
+        font-size: clamp(0.54rem, min(2.4vw, 1.45vh), 0.7rem);
+        gap: 3px;
+      }
+
+      .calendar-header-btn svg {
+        width: clamp(10px, min(2.5vw, 1.5vh), 13px);
+        height: clamp(10px, min(2.5vw, 1.5vh), 13px);
+      }
+
+      .live-clock {
+        padding: 2px clamp(6px, 1.8vw, 9px);
+        font-size: clamp(0.66rem, min(3vw, 1.8vh), 0.86rem);
+      }
+
+      .main-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1.14fr) minmax(0, 1.06fr);
+        gap: clamp(4px, 0.85vh, 8px);
+        overflow: hidden;
+      }
+
+      .schedule-panel {
+        padding: clamp(5px, 0.9vh, 8px) clamp(6px, 1.8vw, 9px);
+        gap: clamp(3px, 0.65vh, 6px);
+      }
+
+      .mobile-day-tabs {
+        display: flex;
+        gap: clamp(2px, 0.8vw, 4px);
+        padding: 2px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .mobile-day-btn {
+        padding: clamp(3px, 0.55vh, 5px) 1px;
+        font-size: clamp(0.56rem, min(2.6vw, 1.55vh), 0.74rem);
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .desktop-week-grid {
+        display: none;
+      }
+
+      .mobile-day-list {
+        display: flex;
+        gap: clamp(2px, 0.5vh, 4px);
+        padding: 2px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .mobile-class-card {
+        padding: clamp(2px, 0.45vh, 4px) clamp(6px, 1.8vw, 9px);
+        border-radius: clamp(8px, 2vw, 12px);
+        gap: clamp(4px, 1.4vw, 8px);
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .mobile-card-left {
+        gap: clamp(4px, 1.4vw, 8px);
+        min-width: 0;
+        flex: 1;
+      }
+
+      .subject-dot {
+        width: clamp(4px, 1.1vw, 5px);
+        height: clamp(4px, 1.1vw, 5px);
+      }
+
+      .mobile-card-title {
+        font-size: clamp(0.58rem, min(2.8vw, 1.65vh), 0.8rem);
+        line-height: 1.15;
+      }
+
+      .mobile-card-sub {
+        font-size: clamp(0.48rem, min(2.2vw, 1.3vh), 0.65rem);
+        line-height: 1.1;
+      }
+
+      .mobile-card-time {
+        font-size: clamp(0.52rem, min(2.4vw, 1.4vh), 0.7rem);
+      }
+
+      .break-label {
+        font-size: clamp(0.46rem, min(2vw, 1.2vh), 0.6rem);
+      }
+
+      .schedule-panel.has-extra .mobile-day-list {
+        gap: clamp(1px, 0.3vh, 3px);
+      }
+
+      .schedule-panel.has-extra .mobile-class-card {
+        padding: 1px clamp(5px, 1.6vw, 8px);
+      }
+
+      .schedule-panel.has-extra .mobile-card-title {
+        font-size: clamp(0.52rem, min(2.4vw, 1.35vh), 0.7rem);
+      }
+
+      .schedule-panel.has-extra .mobile-card-time {
+        font-size: clamp(0.48rem, min(2.1vw, 1.2vh), 0.64rem);
+      }
+
+      .schedule-panel.has-extra .mobile-card-sub {
+        display: none;
+      }
+
+      .extra-toggle-btn {
+        height: clamp(16px, 2.3vh, 21px);
+        gap: 4px;
+      }
+
+      .extra-toggle-btn svg {
+        width: clamp(10px, 2.5vw, 13px);
+        height: clamp(10px, 2.5vw, 13px);
+      }
+
+      .extra-toggle-label {
+        font-size: clamp(0.46rem, min(2vw, 1.2vh), 0.6rem);
+      }
+
+      .side-column {
+        gap: clamp(4px, 0.75vh, 7px);
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .now-panel {
+        padding: clamp(4px, 0.75vh, 7px) clamp(7px, 2vw, 10px);
+        gap: clamp(2px, 0.45vh, 4px);
+      }
+
+      .live-badge,
+      .countdown-pill {
+        font-size: clamp(0.48rem, min(2.1vw, 1.25vh), 0.64rem);
+      }
+
+      .now-current-box {
+        padding: clamp(3px, 0.55vh, 5px) clamp(6px, 1.8vw, 8px);
+        border-radius: clamp(8px, 2vw, 11px);
+      }
+
+      .now-title {
+        font-size: clamp(0.6rem, min(2.8vw, 1.6vh), 0.82rem);
+      }
+
+      .now-sub {
+        display: none;
+      }
+
+      .progress-bar {
+        height: clamp(3px, 0.4vh, 4px);
+      }
+
+      .next-class-box {
+        padding: clamp(2px, 0.45vh, 4px) clamp(6px, 1.8vw, 8px);
+        border-radius: clamp(8px, 2vw, 11px);
+      }
+
+      .next-tag {
+        font-size: clamp(0.44rem, min(1.8vw, 1.1vh), 0.56rem);
+        padding: 1px 5px;
+      }
+
+      .next-name,
+      .next-time {
+        font-size: clamp(0.5rem, min(2.3vw, 1.35vh), 0.68rem);
+      }
+
+      .notices-panel {
+        flex: 1.1;
+        min-height: 0;
+        padding: clamp(5px, 0.75vh, 7px) clamp(7px, 2vw, 9px);
+        gap: clamp(3px, 0.5vh, 5px);
+      }
+
+      .notices-panel .panel-header {
+        display: flex;
+      }
+
+      .notices-panel .panel-title {
+        font-size: clamp(0.58rem, min(2.6vw, 1.5vh), 0.76rem);
+      }
+
+      .notices-panel .panel-title svg {
+        width: clamp(11px, 2.8vw, 14px);
+        height: clamp(11px, 2.8vw, 14px);
+      }
+
+      .notices-panel .panel-header > span {
+        font-size: clamp(0.46rem, min(2vw, 1.15vh), 0.62rem) !important;
+      }
+
+      .notices-list {
+        gap: clamp(3px, 0.5vh, 5px);
+      }
+
+      .notice-item {
+        padding: clamp(3px, 0.55vh, 5px) clamp(5px, 1.6vw, 8px);
+        border-radius: clamp(7px, 1.8vw, 10px);
+        gap: clamp(4px, 1.2vw, 6px);
+      }
+
+      .pastel-badge {
+        font-size: clamp(0.46rem, min(1.9vw, 1.15vh), 0.6rem);
+        padding: 1px clamp(4px, 1.3vw, 6px);
+      }
+
+      .notice-text {
+        font-size: clamp(0.52rem, min(2.3vw, 1.35vh), 0.68rem);
+      }
+
+      .quick-panel {
+        flex: 0.96;
+        min-height: 0;
+        max-height: none;
+        padding: clamp(5px, 0.75vh, 7px) clamp(7px, 2vw, 9px);
+        gap: clamp(3px, 0.5vh, 5px);
+      }
+
+      .quick-panel .panel-header {
+        display: flex;
+      }
+
+      .quick-panel .panel-title {
+        font-size: clamp(0.56rem, min(2.5vw, 1.45vh), 0.74rem);
+      }
+
+      .quick-panel .panel-title svg {
+        width: clamp(11px, 2.8vw, 14px);
+        height: clamp(11px, 2.8vw, 14px);
+      }
+
+      .quick-panel .panel-header > span {
+        font-size: clamp(0.46rem, min(2vw, 1.15vh), 0.62rem) !important;
+      }
+
+      .quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(3px, 1.2vw, 5px);
+      }
+
+      .quick-btn {
+        justify-content: flex-start;
+        padding: clamp(3px, 0.55vh, 5px) clamp(5px, 1.4vw, 7px);
+        border-radius: clamp(7px, 1.8vw, 10px);
+        gap: clamp(4px, 1.2vw, 6px);
+        min-width: 0;
+      }
+
+      .quick-icon {
+        width: clamp(15px, min(4.2vw, 2.4vh), 20px);
+        height: clamp(15px, min(4.2vw, 2.4vh), 20px);
+        border-radius: clamp(5px, 1.2vw, 7px);
+      }
+
+      .quick-icon svg {
+        width: clamp(9px, min(2.4vw, 1.4vh), 12px);
+        height: clamp(9px, min(2.4vw, 1.4vh), 12px);
+      }
+
+      .quick-label {
+        font-size: clamp(0.48rem, min(2.2vw, 1.25vh), 0.66rem);
+        line-height: 1.12;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .settings-popover {
+        right: 6px;
+        left: 6px;
+        width: auto;
+        top: 46px;
+        padding: 11px 12px;
+      }
+
+      .settings-body {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 860px) and (max-height: 620px) {
+      .main-grid {
+        grid-template-rows: minmax(0, 1.05fr) minmax(0, 1.15fr);
+      }
+      .notices-panel .panel-header,
+      .quick-panel .panel-header {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       11. VENTANAS FLOTANTES REDIMENSIONABLES (8 BORDES/ESQUINAS) / PANTALLA COMPLETA
+       ========================================================================== */
+    .floating-window {
+      position: fixed;
+      top: max(58px, 7vh);
+      left: max(32px, calc(50vw - min(430px, 44vw)));
+      width: min(860px, 88vw);
+      height: min(620px, 82vh);
+      min-width: 240px;
+      min-height: 220px;
+      max-width: calc(100vw - 16px);
+      max-height: calc(100dvh - 16px);
+      z-index: 82;
+      border-radius: 24px;
+      background: rgba(15, 18, 30, 0.92);
+      backdrop-filter: blur(30px) saturate(195%);
+      -webkit-backdrop-filter: blur(30px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      container-type: size;
+    }
+
+    .floating-window.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .floating-window.is-interacting {
+      transition: none;
+      user-select: none;
+    }
+
+    .clock-window {
+      top: max(76px, 12vh);
+      left: max(40px, calc(50vw - min(290px, 38vw)));
+      width: min(580px, 76vw);
+      height: min(340px, 52vh);
+      min-width: 230px;
+      min-height: 180px;
+    }
+
+    .win-header {
+      flex-shrink: 0;
+      padding: clamp(7px, 2.2cqmin, 12px) clamp(10px, 2.8cqmin, 16px);
+      background: rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: grab;
+      touch-action: none;
+      min-width: 0;
+    }
+
+    .win-header:active {
+      cursor: grabbing;
+    }
+
+    .win-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .win-title {
+      font-size: clamp(0.72rem, 2.6cqmin, 0.96rem);
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .win-drag-hint {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .floating-window.is-compact-win .win-drag-hint {
+      display: none;
+    }
+
+    .win-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cal-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.30);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .cal-nav-btn {
+      width: clamp(20px, 3.8cqmin, 24px);
+      height: clamp(20px, 3.8cqmin, 24px);
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.10);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .cal-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .cal-month-label {
+      font-size: clamp(0.64rem, 2.2cqmin, 0.78rem);
+      font-weight: 800;
+      color: #ffffff;
+      min-width: clamp(82px, 16cqw, 118px);
+      text-align: center;
+      text-transform: capitalize;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .win-close-btn {
+      width: clamp(24px, 4.4cqmin, 30px);
+      height: clamp(24px, 4.4cqmin, 30px);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(244, 63, 94, 0.28);
+      color: #ffffff;
+      font-size: clamp(0.76rem, 2.4cqmin, 0.92rem);
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.16s ease, transform 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .win-close-btn:hover {
+      background: rgba(244, 63, 94, 0.52);
+      transform: scale(1.06);
+    }
+
+    .win-fullscreen-btn {
+      width: clamp(24px, 4.4cqmin, 30px);
+      height: clamp(24px, 4.4cqmin, 30px);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.16s ease, transform 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .win-fullscreen-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: scale(1.06);
+    }
+
+    .win-fullscreen-btn svg {
+      width: clamp(11px, 2.2cqmin, 14px);
+      height: clamp(11px, 2.2cqmin, 14px);
+    }
+
+    .floating-window.is-maximized {
+      inset: 0 !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-width: 100vw !important;
+      max-height: 100dvh !important;
+      border-radius: 0 !important;
+      border: none !important;
+    }
+
+    .floating-window.is-maximized .win-header {
+      cursor: default;
+    }
+
+    .floating-window.is-maximized .win-resize-handle {
+      display: none !important;
+    }
+
+    .cal-win-body {
+      flex: 1;
+      min-height: 0;
+      padding: clamp(6px, 1.8cqmin, 13px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 1.2cqmin, 8px);
+      overflow: hidden;
+    }
+
+    .cal-weekdays-row {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: clamp(3px, 0.8cqw, 6px);
+    }
+
+    .cal-weekday-cell {
+      text-align: center;
+      padding: clamp(2px, 0.6cqh, 4px) 1px;
+      border-radius: clamp(6px, 1.2cqmin, 9px);
+      background: rgba(255, 255, 255, 0.08);
+      font-size: clamp(0.52rem, 1.6cqmin, 0.68rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cal-days-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
+      gap: clamp(3px, 0.8cqw, 6px);
+      overflow: hidden;
+    }
+
+    .cal-day-cell {
+      min-width: 0;
+      min-height: 0;
+      border-radius: clamp(7px, 1.5cqmin, 12px);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: clamp(2px, 0.8cqmin, 5px) clamp(3px, 0.9cqmin, 6px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(2px, 0.5cqh, 3px);
+      overflow: hidden;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .cal-day-cell:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.30);
+    }
+
+    .cal-day-cell.is-selected-cal {
+      background: rgba(249, 168, 212, 0.18);
+      border-color: rgba(249, 168, 212, 0.72);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34);
+    }
+
+    .cal-day-cell.is-other-month {
+      opacity: 0.34;
+    }
+
+    .cal-day-cell.is-today-cal {
+      background: rgba(125, 211, 252, 0.16);
+      border-color: rgba(125, 211, 252, 0.62);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .cal-day-cell.has-exam {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .cal-day-num {
+      font-size: clamp(0.56rem, 1.6cqmin, 0.72rem);
+      font-weight: 800;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    .cal-day-cell.is-today-cal .cal-day-num {
+      color: #ffffff;
+    }
+
+    .cal-today-pill {
+      font-size: 0.52rem;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #fff;
+      color: #0f172a;
+      font-weight: 900;
+    }
+
+    .cal-events-stack {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow: hidden;
+    }
+
+    .cal-exam-chip {
+      padding: clamp(2px, 0.5cqh, 3px) clamp(4px, 0.8cqw, 6px);
+      border-radius: 7px;
+      background: var(--chip-bg, rgba(14, 165, 233, 0.34));
+      border: 1px solid var(--chip-border, rgba(125, 211, 252, 0.58));
+      font-size: clamp(0.52rem, 1.45cqmin, 0.65rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .cal-exam-chip:hover {
+      filter: brightness(1.18);
+    }
+
+    /* Modo compacto automático: sustituye textos largos por puntos de colores clicables */
+    .floating-window.is-dots-mode .cal-today-pill {
+      display: none;
+    }
+
+    .floating-window.is-dots-mode .cal-day-num {
+      justify-content: center;
+    }
+
+    .floating-window.is-dots-mode .cal-events-stack {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      align-content: center;
+      gap: clamp(3px, 0.8cqmin, 5px);
+    }
+
+    .floating-window.is-dots-mode .cal-exam-chip {
+      width: clamp(9px, 2.2cqmin, 13px);
+      height: clamp(9px, 2.2cqmin, 13px);
+      padding: 0;
+      border-radius: 50%;
+      background: var(--chip-dot, #38bdf8);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 8px var(--chip-dot, rgba(56, 189, 248, 0.8));
+      font-size: 0;
+      color: transparent;
+    }
+
+    .floating-window.is-dots-mode .cal-exam-chip:hover {
+      transform: scale(1.25);
+    }
+
+    .cal-exam-detail-bar {
+      flex-shrink: 0;
+      padding: clamp(5px, 1.2cqh, 8px) clamp(8px, 1.6cqw, 12px);
+      border-radius: clamp(9px, 1.6cqmin, 13px);
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: clamp(0.58rem, 1.6cqmin, 0.74rem);
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .cal-exam-detail-bar strong {
+      color: #ffffff;
+    }
+
+    /* Cuerpo autoajustable de la ventana Reloj */
+    .clock-win-body {
+      flex: 1;
+      min-height: 0;
+      padding: clamp(14px, 4.5cqmin, 36px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: clamp(8px, 2.8cqh, 22px);
+      overflow: hidden;
+    }
+
+    .big-clock-display {
+      width: 100%;
+      font-family: var(--clock-font, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif);
+      font-size: clamp(2.1rem, min(16.5cqw, 30cqh), 9.5rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, #ffffff 25%, var(--accent-cyan) 72%, var(--accent-pink) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .big-date-display {
+      width: 100%;
+      font-size: clamp(0.78rem, min(3.8cqw, 6.2cqh), 2rem);
+      font-weight: 700;
+      color: var(--text-soft);
+      text-transform: capitalize;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .floating-window.is-maximized .clock-win-body {
+      gap: clamp(14px, 3.5cqh, 30px);
+    }
+
+    .floating-window.is-maximized .big-clock-display {
+      font-size: clamp(3rem, min(17cqw, 34cqh), 12.5rem);
+    }
+
+    .floating-window.is-maximized .big-date-display {
+      font-size: clamp(1rem, min(3.2cqw, 5.5cqh), 2.3rem);
+    }
+
+    .floating-window.is-maximized .cal-win-body {
+      padding: clamp(12px, 2.2cqmin, 22px);
+      gap: clamp(8px, 1.4cqmin, 12px);
+    }
+
+    .floating-window.is-maximized .cal-day-cell {
+      padding: clamp(6px, 1.1cqmin, 10px) clamp(8px, 1.2cqmin, 12px);
+    }
+
+    .floating-window.is-maximized .cal-day-num {
+      font-size: clamp(0.76rem, 1.8cqmin, 0.96rem);
+    }
+
+    .floating-window.is-maximized .cal-exam-chip {
+      padding: 4px 8px;
+      font-size: clamp(0.66rem, 1.5cqmin, 0.80rem);
+    }
+
+    /* Selector de tipografías del reloj en Ajustes */
+    .settings-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.14);
+      margin: 2px 0;
+    }
+
+    .font-selector-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .font-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      max-height: 176px;
+      overflow-y: auto;
+      padding-right: 3px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+    }
+
+    .font-options-grid::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .font-options-grid::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+    }
+
+    .font-option-btn {
+      padding: 6px 9px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-soft);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.16s ease;
+      min-width: 0;
+    }
+
+    .font-option-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.30);
+      color: #ffffff;
+    }
+
+    .font-option-btn.active {
+      background: rgba(125, 211, 252, 0.22);
+      border-color: rgba(125, 211, 252, 0.65);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .font-sample-tag {
+      font-size: 0.72rem;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-clock {
+      font-family: var(--clock-font, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif);
+    }
+
+    .big-clock-display {
+      width: 100%;
+      font-size: clamp(2rem, min(15.5cqw, 26cqh), 6.2rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, #ffffff 25%, var(--accent-cyan) 72%, var(--accent-pink) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .big-date-display {
+      width: 100%;
+      font-size: clamp(0.74rem, min(3.8cqw, 6.2cqh), 1.45rem);
+      font-weight: 700;
+      color: var(--text-soft);
+      text-transform: capitalize;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .big-clock-subpill {
+      padding: clamp(3px, 0.8cqh, 6px) clamp(10px, 2.4cqw, 16px);
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: clamp(0.6rem, min(2.4cqw, 4.2cqh), 0.86rem);
+      font-weight: 700;
+      color: var(--accent-cyan);
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 8 Tiradores de redimensionamiento libre (todos los bordes y esquinas) */
+    .win-resize-handle {
+      position: absolute;
+      z-index: 6;
+    }
+
+    .win-resize-n { top: 0; left: 14px; right: 14px; height: 7px; cursor: ns-resize; }
+    .win-resize-s { bottom: 0; left: 14px; right: 14px; height: 7px; cursor: ns-resize; }
+    .win-resize-e { right: 0; top: 14px; bottom: 14px; width: 7px; cursor: ew-resize; }
+    .win-resize-w { left: 0; top: 14px; bottom: 14px; width: 7px; cursor: ew-resize; }
+    .win-resize-nw { top: 0; left: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+    .win-resize-ne { top: 0; right: 0; width: 14px; height: 14px; cursor: nesw-resize; }
+    .win-resize-sw { bottom: 0; left: 0; width: 14px; height: 14px; cursor: nesw-resize; }
+    .win-resize-se {
+      right: 0;
+      bottom: 0;
+      width: 18px;
+      height: 18px;
+      cursor: nwse-resize;
+      display: grid;
+      place-items: center;
+    }
+
+    .win-resize-se::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid rgba(255, 255, 255, 0.45);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.45);
+      border-bottom-right-radius: 3px;
+    }
+
+    @media (max-width: 860px) {
+      .floating-window {
+        inset: 0 !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        max-width: 100vw !important;
+        max-height: 100dvh !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        border-radius: 0 !important;
+        border: none !important;
+        background: rgba(11, 14, 24, 0.96);
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+      }
+
+      .win-header {
+        cursor: default;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .win-title {
+        font-size: 0.96rem;
+      }
+
+      .win-drag-hint,
+      .win-resize-handle,
+      .win-fullscreen-btn {
+        display: none !important;
+      }
+
+      .win-close-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 0.9rem;
+      }
+
+      .cal-nav-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 0.9rem;
+      }
+
+      .cal-month-label {
+        min-width: 108px;
+        font-size: 0.8rem;
+      }
+
+      /* Calendario en móvil: proporción equilibrada sin estirarse verticalmente */
+      .cal-win-body {
+        padding: 12px;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      .cal-weekdays-row {
+        gap: 4px;
+        max-width: 520px;
+        width: 100%;
+        margin: 0 auto;
+      }
+
+      .cal-weekday-cell {
+        padding: 6px 2px;
+        font-size: 0.64rem;
+        border-radius: 8px;
+      }
+
+      .cal-days-grid {
+        flex: 0 1 auto;
+        width: 100%;
+        max-width: 520px;
+        margin: 0 auto;
+        grid-auto-rows: minmax(48px, 11.2vw);
+        max-height: 58dvh;
+        gap: 4px;
+      }
+
+      .cal-day-cell {
+        padding: 4px 5px;
+        border-radius: 11px;
+        justify-content: space-between;
+      }
+
+      .cal-day-num {
+        font-size: 0.72rem;
+      }
+
+      .cal-today-pill {
+        display: none;
+      }
+
+      .cal-events-stack {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 3px;
+      }
+
+      .cal-exam-chip {
+        width: 100%;
+        padding: 2px 4px;
+        font-size: 0.56rem;
+        border-radius: 5px;
+      }
+
+      .floating-window.is-dots-mode .cal-events-stack {
+        justify-content: center;
+      }
+
+      .floating-window.is-dots-mode .cal-exam-chip {
+        width: 9px;
+        height: 9px;
+        padding: 0;
+        border-radius: 50%;
+      }
+
+      .cal-exam-detail-bar {
+        width: 100%;
+        max-width: 520px;
+        margin: 0 auto;
+        font-size: 0.74rem;
+        padding: 11px 13px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+
+      .cal-exam-detail-bar span {
+        white-space: normal !important;
+        line-height: 1.35;
+      }
+
+      /* Reloj en móvil: tarjeta centrada bien proporcionada en vez de ocupar todo estirado */
+      .clock-win-body {
+        padding: 18px;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .clock-win-body::before {
+        content: "";
+        position: absolute;
+        width: min(88vw, 390px);
+        height: min(44dvh, 250px);
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.20);
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        pointer-events: none;
+      }
+
+      .big-clock-display {
+        position: relative;
+        z-index: 1;
+        max-width: min(82vw, 360px);
+        font-size: clamp(2.4rem, 13.5vw, 4.2rem);
+        letter-spacing: 0.03em;
+      }
+
+      .big-date-display {
+        position: relative;
+        z-index: 1;
+        max-width: min(80vw, 350px);
+        font-size: clamp(0.88rem, 3.8vw, 1.12rem);
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       FOTOGRAFÍA DE FONDO ESTÉTICA + FALLBACK SVG
+       ======================================================================== -->
+  <div class="wallpaper-stage" aria-hidden="true">
+    <svg id="wallpaperFallback" class="wallpaper-fallback" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="fbSky" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#2c2554" />
+          <stop offset="50%" stop-color="#7c4d84" />
+          <stop offset="100%" stop-color="#e5987b" />
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="1000" fill="url(#fbSky)" />
+      <polygon points="0,1000 450,520 920,1000" fill="#181c30" opacity="0.82" />
+      <polygon points="520,1000 1080,460 1600,1000" fill="#121524" opacity="0.88" />
+    </svg>
+    <img
+      id="wallpaperPhoto"
+      class="wallpaper-photo"
+      src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1800&q=85"
+      alt=""
+    />
+    <div class="wallpaper-scrim"></div>
+  </div>
+
+  <!-- ========================================================================
+       ESTRUCTURA PRINCIPAL SIMIRE (1º SMR · 100DVH SIN SCROLL)
+       ======================================================================== -->
+  <div class="app-shell">
+
+    <!-- 1. CABECERA SUPERIOR COMPACTA Y VISUAL -->
+    <header class="glass-card top-bar">
+      <div class="brand-group">
+        <div class="simire-logo">
+          <span class="simire-badge-dot"></span>
+          <span>SIMIRE</span>
+        </div>
+        <span class="course-pill">1º SMR</span>
+        <span class="live-date" id="dateText">Jueves, 10 de diciembre</span>
+      </div>
+
+      <div class="header-actions">
+        <button class="calendar-header-btn" id="calendarOpenBtn" type="button" aria-label="Abrir calendario de exámenes" title="Calendario">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="4"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span>Calendario</span>
+        </button>
+        <button class="calendar-header-btn clock-header-btn" id="clockOpenBtn" type="button" aria-label="Abrir ventana de reloj" title="Reloj">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>Reloj</span>
+        </button>
+        <button class="settings-mini-btn" id="settingsToggleBtn" type="button" aria-label="Ajustes de opacidad" title="Ajustes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <div class="live-clock" id="clockText">09:45:12</div>
+      </div>
+    </header>
+
+    <!-- 2. CONTENIDO PRINCIPAL -->
+    <main class="main-grid">
+
+      <!-- PANEL IZQUIERDO: HORARIO 1º SMR -->
+      <section class="glass-card schedule-panel" id="schedulePanel" aria-label="Horario semanal 1º SMR">
+        <div class="panel-header">
+          <h1 class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-cyan)">
+              <rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/>
+            </svg>
+            Horario Semanal · 1º SMR
+          </h1>
+          <span class="schedule-hint">Pasa el cursor sobre una asignatura para ver detalles</span>
+        </div>
+
+        <!-- Pestañas táctiles para móvil (<= 860px) -->
+        <div class="mobile-day-tabs" id="mobileDayTabs" role="tablist" aria-label="Seleccionar día">
+          <button class="mobile-day-btn" data-day="0" type="button">Lun</button>
+          <button class="mobile-day-btn" data-day="1" type="button">Mar</button>
+          <button class="mobile-day-btn" data-day="2" type="button">Mié</button>
+          <button class="mobile-day-btn" data-day="3" type="button">Jue</button>
+          <button class="mobile-day-btn" data-day="4" type="button">Vie</button>
+        </div>
+
+        <!-- Cuadrícula semanal completa en PC (> 860px) -->
+        <div class="desktop-week-grid" id="desktopWeekGrid"></div>
+
+        <!-- Vista diaria en móvil (<= 860px) -->
+        <div class="mobile-day-list" id="mobileDayList"></div>
+
+        <!-- Botón con flecha para desplegar/ocultar 2 franjas extra transparentes -->
+        <button
+          class="extra-toggle-btn"
+          id="extraToggleBtn"
+          type="button"
+          aria-expanded="false"
+          aria-label="Desplegar o contraer 2 franjas horarias extra"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+          <span class="extra-toggle-label" id="extraToggleLabel">Ver 2 horas extra</span>
+        </button>
+      </section>
+
+      <!-- COLUMNA DERECHA: EN CURSO + SIGUIENTE + AVISOS + ACCESOS -->
+      <aside class="side-column">
+
+        <!-- Tarjeta de Estado en Tiempo Real: Asignatura Actual + Cuenta Atrás + Siguiente -->
+        <section class="glass-card now-panel" aria-label="Clase en curso y siguiente">
+          <div class="now-top-row">
+            <span class="live-badge">
+              <span class="pulse-dot"></span>
+              <span id="statusBadgeText">En curso</span>
+            </span>
+            <span class="countdown-pill" id="countdownText">Quedan 24m 18s</span>
+          </div>
+
+          <div class="now-current-box" id="nowCurrentBox">
+            <div class="now-current-head">
+              <div class="now-title" id="nowTitle">Sistemas Operativos Monopuesto</div>
+            </div>
+            <div class="now-sub" id="nowSub">Enrique Prieto · 09:20 – 10:10</div>
+            <div class="progress-bar">
+              <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+          </div>
+
+          <div class="next-class-box">
+            <div class="next-left">
+              <span class="next-tag">Siguiente</span>
+              <span class="next-name" id="nextName">Redes Locales (Carlos)</span>
+            </div>
+            <span class="next-time" id="nextTime">10:10</span>
+          </div>
+        </section>
+
+        <!-- Tablón de Exámenes 1º SMR con scroll táctil y con ratón -->
+        <section class="glass-card notices-panel" aria-label="Exámenes y tareas 1º SMR">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-pink)">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+              Exámenes / Tareas
+            </h2>
+            <span style="font-size:0.68rem;color:var(--text-soft);font-weight:700">5 próximos · Desliza</span>
+          </div>
+
+          <div class="notices-list" id="examsScrollList" role="region" aria-label="Lista deslizable de exámenes">
+            <article class="notice-item"
+              data-acronym="SOM · Examen"
+              data-module="SOM 26-27 (Ciclos de Sistema Microinformáticos y Redes)"
+              data-teacher="Enrique Prieto"
+              data-date="2026-12-11T10:10:00"
+              data-date-label="Viernes, 11 de diciembre · 10:10 a 12:10"
+              data-info="Examen · SOM: UD02"
+              data-bg="rgba(14, 165, 233, 0.34)"
+              data-border="rgba(125, 211, 252, 0.56)">
+              <span class="pastel-badge badge-cyan">11 Dic</span>
+              <p class="notice-text"><strong>SOM</strong> · SOM: UD02 (Enrique Prieto)</p>
+            </article>
+
+            <article class="notice-item"
+              data-acronym="IPE 1 · Examen"
+              data-module="IPE 1 26-27 (Ciclo Medio Sistemas Microinformáticos y Redes)"
+              data-teacher="Daniel Rivas"
+              data-date="2026-12-14T08:30:00"
+              data-date-label="Lunes, 14 de diciembre · Hora no disponible"
+              data-info="Examen · UD3 Riesgos Profesionales"
+              data-bg="rgba(245, 158, 11, 0.32)"
+              data-border="rgba(253, 186, 116, 0.54)">
+              <span class="pastel-badge badge-amber">14 Dic</span>
+              <p class="notice-text"><strong>IPE 1</strong> · UD3 Riesgos Profesionales (Daniel Rivas)</p>
+            </article>
+
+            <article class="notice-item"
+              data-acronym="MME · Tarea / Examen"
+              data-module="Montaje 26-27 (Ciclo Medio Sistemas Microinformáticos y Redes)"
+              data-teacher="Conchi Marcos Ramos"
+              data-date="2026-12-16T12:59:00"
+              data-date-label="Miércoles, 16 de diciembre · 12:59 a 13:00"
+              data-info="Tarea / Examen · Examen UD.3"
+              data-bg="rgba(244, 114, 182, 0.34)"
+              data-border="rgba(249, 168, 212, 0.56)">
+              <span class="pastel-badge badge-pink">16 Dic</span>
+              <p class="notice-text"><strong>Montaje</strong> · Examen UD.3 (Conchi Marcos Ramos)</p>
+            </article>
+
+            <article class="notice-item"
+              data-acronym="ING · Presentación"
+              data-module="1º SIMIRE Inglés Profesional (GSM)"
+              data-teacher="Maria Lucia Gonzalez Castro"
+              data-date="2026-12-17T08:30:00"
+              data-date-label="Jueves, 17 de diciembre · 08:30 a 10:10"
+              data-info="Tarea / Presentación · Project Presentation TASK 3"
+              data-bg="rgba(99, 102, 241, 0.34)"
+              data-border="rgba(165, 180, 252, 0.56)">
+              <span class="pastel-badge badge-purple">17 Dic</span>
+              <p class="notice-text"><strong>Inglés</strong> · Project Presentation TASK 3 (Maria Lucia G.)</p>
+            </article>
+
+            <article class="notice-item"
+              data-acronym="MP0225 · Examen"
+              data-module="Redes locais (MP0225)"
+              data-teacher="Carlos Comesaña"
+              data-date="2026-12-18T12:20:00"
+              data-date-label="Viernes, 18 de diciembre · 12:20 a 13:50"
+              data-info="Examen · Exame teoría BC3"
+              data-bg="rgba(139, 92, 246, 0.34)"
+              data-border="rgba(196, 181, 253, 0.56)">
+              <span class="pastel-badge badge-purple">18 Dic</span>
+              <p class="notice-text"><strong>Redes locais</strong> · Exame teoría BC3 (Carlos Comesaña)</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Accesos Rápidos con scroll interno -->
+        <section class="glass-card quick-panel" aria-label="Accesos directos a clases">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-purple)">
+                <rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/>
+              </svg>
+              Accesos Directos · Clases
+            </h2>
+            <span style="font-size:0.68rem;color:var(--text-soft);font-weight:700">8 clases · Desliza</span>
+          </div>
+
+          <div class="quick-grid" id="quickScrollList" role="region" aria-label="Lista deslizable de accesos directos a Classroom">
+            <a class="quick-btn" href="https://classroom.google.com/c/ODg1ODEyODI4OTM1" target="_blank" rel="noopener noreferrer" title="Montaje 26-27 · Conchi Marcos Ramos">
+              <span class="quick-icon" style="background:linear-gradient(135deg, rgba(244,114,182,0.52), rgba(244,114,182,0.24))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/>
+                </svg>
+              </span>
+              <span class="quick-label">Montaje 26-27</span>
+            </a>
+
+            <a class="quick-btn" href="https://classroom.google.com/c/ODg0MTQzNzM1NTEw" target="_blank" rel="noopener noreferrer" title="IPE 1 26-27 · Daniel Rivas">
+              <span class="quick-icon" style="background:linear-gradient(135deg, rgba(245,158,11,0.52), rgba(245,158,11,0.24))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+              </span>
+              <span class="quick-label">IPE 1 26-27</span>
+            </a>
+
+            <a class="quick-btn" href="https://classroom.google.com/c/ODI2NDIwMTY2MTQ2" target="_blank" rel="noopener noreferrer" title="Sostenibilidad Aplicada · Daniel Rivas">
+              <span class="quick-icon" style="background:linear-gradient(135deg, rgba(20,184,166,0.52), rgba(20,184,166,0.24))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+              </span>
+              <span class="quick-label">Sostenibilidad Aplicada</span>
+            </a>
+
+            <a class="quick-btn" href="https://classroom.google.com/c/ODc4NDU3Njg0NTQ1" target="_blank" rel="noopener noreferrer" title="SOM 26-27 · Enrique Prieto">
+              <span class="quick-icon" style="background:linear-gradient(135deg, rgba(14,165,233,0.52), rgba(14,165,233,0.24))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                </svg>
+              </span>
+              <span class="quick-label">SOM 26-27</span>
+            </a>
+
+            <a class="quick-btn" href="https://classroom.google.com/c/ODc0NDI5ODEzNjM5" target="_blank" rel="noopener noreferrer" title="Redes locais (MP0225) · Carlos Comesaña">
+              <span class="quick-icon" style="background:linear-gradient(135deg, rgba(139,92,246,0.52), rgba(139,92,246,0.24))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="20" height="6" rx="2"/><rect x="2" y="15" width="20" height="6" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/>
+                </svg>
+              </span>
+              <span class="quick-label">Redes locais (MP0225)</span>
+            </a>
+
+            <a class="quick-btn" href="https://classroom.google.com/c/ODc4MDUxNjYwNjMw" target="_blank" rel="noopener noreferrer" title="Gestión 1CMI 26-27 · Enrique Prieto">
+              <span class="quick-icon" style="background:linear-gradient(135deg, rgba(59,130,246,0.52), rgba(59,130,246,0.24))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </span>
+              <span class="quick-label">Gestión 1CMI 26-27</span>
+            </a>
+
+            <a class="quick-btn" href="https://classroom.google.com/c/ODc4MTk1NjU1NDgx" target="_blank" rel="noopener noreferrer" title="1º SIMIRE Inglés Profesional · Maria Lucia Gonzalez Castro">
+              <span class="quick-icon" style="background:linear-gradient(135deg, rgba(99,102,241,0.52), rgba(99,102,241,0.24))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+              </span>
+              <span class="quick-label">1º SIMIRE Inglés Profesional</span>
+            </a>
+
+            <a class="quick-btn" href="https://classroom.google.com/c/ODc2MDk1ODA5OTY0" target="_blank" rel="noopener noreferrer" title="Aplicaciones Ofimáticas · Jaime Antonio Losada">
+              <span class="quick-icon" style="background:linear-gradient(135deg, rgba(16,185,129,0.52), rgba(16,185,129,0.24))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+              </span>
+              <span class="quick-label">Aplicaciones Ofimáticas</span>
+            </a>
+          </div>
+        </section>
+
+      </aside>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       TOOLTIP FLOTANTE AL PASAR EL CURSOR POR CADA ASIGNATURA O EXAMEN
+       ======================================================================== -->
+  <div class="subject-tooltip" id="subjectTooltip" role="tooltip">
+    <div class="tt-header">
+      <span class="tt-acronym" id="ttAcronym">SOM</span>
+      <span class="tt-time" id="ttTime">09:20 – 10:10</span>
+    </div>
+    <div class="tt-title" id="ttTitle">SOM 26-27 · Sistemas Operativos Monopuesto</div>
+    <div class="tt-details">
+      <div class="tt-row"><span id="ttRow1Label">Módulo:</span> <strong id="ttModule">SOM 26-27</strong></div>
+      <div class="tt-row"><span id="ttRow2Label">Docente:</span> <strong id="ttTeacher">Enrique Prieto</strong></div>
+      <div class="tt-row"><span id="ttRow3Label">Día y tramo:</span> <strong id="ttDay">Jueves · 2ª sesión</strong></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL FLOTANTE PARA ACCESOS RÁPIDOS
+       ======================================================================== -->
+  <div class="modal-backdrop" id="resourceModal" role="dialog" aria-modal="true" aria-labelledby="resModalTitle">
+    <div class="glass-modal">
+      <div class="modal-head">
+        <div class="modal-title-group">
+          <span class="quick-icon" id="resModalIcon"></span>
+          <h3 class="modal-title" id="resModalTitle">Classroom</h3>
+        </div>
+        <button class="modal-close" id="resModalClose" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="modal-desc" id="resModalDesc"></p>
+      <div class="modal-code-box">
+        <span id="resModalCode"></span>
+        <span style="font-size:0.70rem;color:var(--text-muted)">SIMIRE · 1º SMR</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MINI PANEL DE AJUSTES (OPACIDAD + EJEMPLO EN VIVO AL LADO)
+       ======================================================================== -->
+  <div class="settings-popover" id="settingsPopover" role="dialog" aria-label="Ajustes visuales">
+    <div class="settings-head">
+      <span class="settings-title">Ajustes</span>
+      <button class="modal-close" id="settingsCloseBtn" type="button" aria-label="Cerrar ajustes" style="width:24px;height:24px;font-size:0.75rem">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="opacity-control">
+        <div class="opacity-label-row">
+          <label for="opacitySlider">Opacidad</label>
+          <span class="opacity-value-badge" id="opacityValueBadge">42%</span>
+        </div>
+        <input class="glass-slider" id="opacitySlider" type="range" min="15" max="85" value="42" />
+      </div>
+
+      <div class="opacity-preview-stage" aria-label="Ejemplo de opacidad en vivo">
+        <div class="opacity-preview-card">
+          <span class="opacity-preview-tag">Ejemplo</span>
+          <span class="opacity-preview-text">1º SMR · Cristal</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-divider"></div>
+
+    <div class="font-selector-section">
+      <div class="opacity-label-row">
+        <span>Tipografía del reloj</span>
+        <span class="opacity-value-badge" id="clockFontBadge">Moderna</span>
+      </div>
+      <div class="font-options-grid" id="clockFontOptions">
+        <button class="font-option-btn active" type="button" data-font="moderna">
+          <span>Moderna</span>
+          <span class="font-sample-tag" style="font-family:system-ui,-apple-system,sans-serif">12:45</span>
+        </button>
+        <button class="font-option-btn" type="button" data-font="orbitron">
+          <span>Futurista</span>
+          <span class="font-sample-tag" style="font-family:'Orbitron',sans-serif">12:45</span>
+        </button>
+        <button class="font-option-btn" type="button" data-font="jetbrains">
+          <span>Código</span>
+          <span class="font-sample-tag" style="font-family:'JetBrains Mono',monospace">12:45</span>
+        </button>
+        <button class="font-option-btn" type="button" data-font="bebas">
+          <span>Impacto</span>
+          <span class="font-sample-tag" style="font-family:'Bebas Neue',sans-serif;letter-spacing:0.06em">12:45</span>
+        </button>
+        <button class="font-option-btn" type="button" data-font="playfair">
+          <span>Clásica</span>
+          <span class="font-sample-tag" style="font-family:'Playfair Display',serif">12:45</span>
+        </button>
+        <button class="font-option-btn" type="button" data-font="fredoka">
+          <span>Suave</span>
+          <span class="font-sample-tag" style="font-family:'Fredoka',sans-serif">12:45</span>
+        </button>
+        <button class="font-option-btn" type="button" data-font="space">
+          <span>Geométrica</span>
+          <span class="font-sample-tag" style="font-family:'Space Grotesk',sans-serif">12:45</span>
+        </button>
+        <button class="font-option-btn" type="button" data-font="cinzel">
+          <span>Romana</span>
+          <span class="font-sample-tag" style="font-family:'Cinzel',serif">12:45</span>
+        </button>
+        <button class="font-option-btn" type="button" data-font="righteous">
+          <span>Retro</span>
+          <span class="font-sample-tag" style="font-family:'Righteous',sans-serif">12:45</span>
+        </button>
+        <button class="font-option-btn" type="button" data-font="pixel">
+          <span>Arcade 8-Bit</span>
+          <span class="font-sample-tag" style="font-family:'Press Start 2P',monospace;font-size:0.56rem">12:45</span>
+        </button>
+        <button class="font-option-btn" type="button" data-font="caveat">
+          <span>Manuscrita</span>
+          <span class="font-sample-tag" style="font-family:'Caveat',cursive;font-size:0.9rem">12:45</span>
+        </button>
+        <button class="font-option-btn" type="button" data-font="mono">
+          <span>Terminal</span>
+          <span class="font-sample-tag" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace">12:45</span>
+        </button>
+        <button class="font-option-btn" type="button" data-font="serif">
+          <span>Editorial</span>
+          <span class="font-sample-tag" style="font-family:Georgia,'Times New Roman',serif">12:45</span>
+        </button>
+        <button class="font-option-btn" type="button" data-font="rounded">
+          <span>Redondeada</span>
+          <span class="font-sample-tag" style="font-family:'SF Pro Rounded',ui-rounded,'Trebuchet MS',sans-serif">12:45</span>
+        </button>
+      </div>
+    </div>
+    <div class="settings-divider"></div>
+
+    <!-- Botón para volver a la versión antigua -->
+    <button id="oldVersionBtn" type="button" style="
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(249, 168, 212, 0.45);
+      background: rgba(244, 114, 182, 0.18);
+      color: #fce7f3;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0">
+        <polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+      </svg>
+      Volver a versión antigua
+    </button>
+  </div>
+
+  <!-- ========================================================================
+       VENTANA FLOTANTE / PANTALLA COMPLETA DE CALENDARIO DE EXÁMENES
+       ======================================================================== -->
+  <section class="floating-window" id="calendarWindow" role="dialog" aria-modal="true" aria-labelledby="calWinTitle">
+    <div class="win-header" data-drag-win="calendarWindow">
+      <div class="win-title-group">
+        <h2 class="win-title" id="calWinTitle">Calendario</h2>
+        <span class="win-drag-hint">Arrastra o redimensiona</span>
+      </div>
+
+      <div class="win-controls">
+        <div class="cal-nav-group">
+          <button class="cal-nav-btn" id="calPrevMonthBtn" type="button" aria-label="Mes anterior">‹</button>
+          <span class="cal-month-label" id="calMonthLabel">Diciembre 2026</span>
+          <button class="cal-nav-btn" id="calNextMonthBtn" type="button" aria-label="Mes siguiente">›</button>
+        </div>
+        <button class="win-fullscreen-btn" id="calendarFullscreenBtn" type="button" aria-label="Pantalla completa" title="Pantalla completa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </button>
+        <button class="win-close-btn" id="calendarCloseBtn" type="button" aria-label="Cerrar calendario" title="Cerrar">✕</button>
+      </div>
+    </div>
+
+    <div class="cal-win-body">
+      <div class="cal-weekdays-row">
+        <div class="cal-weekday-cell">Lun</div>
+        <div class="cal-weekday-cell">Mar</div>
+        <div class="cal-weekday-cell">Mié</div>
+        <div class="cal-weekday-cell">Jue</div>
+        <div class="cal-weekday-cell">Vie</div>
+        <div class="cal-weekday-cell">Sáb</div>
+        <div class="cal-weekday-cell">Dom</div>
+      </div>
+
+      <div class="cal-days-grid" id="calDaysGrid"></div>
+
+      <div class="cal-exam-detail-bar" id="calDetailBar">
+        <span>Haz clic o pasa el cursor sobre un examen para ver toda su información.</span>
+      </div>
+    </div>
+
+    <!-- Tiradores de redimensionamiento libre en los 8 bordes y esquinas -->
+    <div class="win-resize-handle win-resize-n" data-resize="n" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-s" data-resize="s" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-e" data-resize="e" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-w" data-resize="w" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-nw" data-resize="nw" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-ne" data-resize="ne" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-sw" data-resize="sw" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-se" data-resize="se" aria-hidden="true"></div>
+  </section>
+
+  <!-- ========================================================================
+       VENTANA FLOTANTE / PANTALLA COMPLETA DE RELOJ
+       ======================================================================== -->
+  <section class="floating-window clock-window" id="clockWindow" role="dialog" aria-modal="true" aria-labelledby="clockWinTitle">
+    <div class="win-header" data-drag-win="clockWindow">
+      <div class="win-title-group">
+        <h2 class="win-title" id="clockWinTitle">Reloj</h2>
+        <span class="win-drag-hint">Arrastra o redimensiona</span>
+      </div>
+
+      <div class="win-controls">
+        <button class="win-fullscreen-btn" id="clockFullscreenBtn" type="button" aria-label="Pantalla completa" title="Pantalla completa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </button>
+        <button class="win-close-btn" id="clockCloseBtn" type="button" aria-label="Cerrar reloj" title="Cerrar">✕</button>
+      </div>
+    </div>
+
+    <div class="clock-win-body">
+      <div class="big-clock-display" id="bigClockDisplay">02:46:00</div>
+      <div class="big-date-display" id="bigDateDisplay">Jueves, 10 de diciembre de 2026</div>
+    </div>
+
+    <!-- Tiradores de redimensionamiento libre en los 8 bordes y esquinas -->
+    <div class="win-resize-handle win-resize-n" data-resize="n" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-s" data-resize="s" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-e" data-resize="e" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-w" data-resize="w" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-nw" data-resize="nw" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-ne" data-resize="ne" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-sw" data-resize="sw" aria-hidden="true"></div>
+    <div class="win-resize-handle win-resize-se" data-resize="se" aria-hidden="true"></div>
+  </section>
+
+  <script>
+    (function () {
+      /* ========================================================================
+         9. MINI AJUSTES: SLIDER DE OPACIDAD + EJEMPLO EN VIVO (PERSISTENTE)
+         ======================================================================== */
+      const STORAGE_KEY_CONFIG = 'simire_1smr_config_v1';
+      const settingsToggleBtn = document.getElementById('settingsToggleBtn');
+      const settingsPopover = document.getElementById('settingsPopover');
+      const settingsCloseBtn = document.getElementById('settingsCloseBtn');
+      const opacitySlider = document.getElementById('opacitySlider');
+      const opacityValueBadge = document.getElementById('opacityValueBadge');
+      const clockFontOptions = document.getElementById('clockFontOptions');
+      const clockFontBadge = document.getElementById('clockFontBadge');
+      const wallpaperPhoto = document.getElementById('wallpaperPhoto');
+      const wallpaperFallback = document.getElementById('wallpaperFallback');
+
+      const CLOCK_FONTS = {
+        moderna: {
+          label: 'Moderna',
+          stack: 'system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif'
+        },
+        orbitron: {
+          label: 'Futurista',
+          stack: '"Orbitron", system-ui, sans-serif'
+        },
+        jetbrains: {
+          label: 'Código',
+          stack: '"JetBrains Mono", ui-monospace, monospace'
+        },
+        bebas: {
+          label: 'Impacto',
+          stack: '"Bebas Neue", Impact, sans-serif'
+        },
+        playfair: {
+          label: 'Clásica',
+          stack: '"Playfair Display", Georgia, serif'
+        },
+        fredoka: {
+          label: 'Suave',
+          stack: '"Fredoka", ui-rounded, sans-serif'
+        },
+        space: {
+          label: 'Geométrica',
+          stack: '"Space Grotesk", system-ui, sans-serif'
+        },
+        cinzel: {
+          label: 'Romana',
+          stack: '"Cinzel", Georgia, serif'
+        },
+        righteous: {
+          label: 'Retro',
+          stack: '"Righteous", cursive, sans-serif'
+        },
+        pixel: {
+          label: 'Arcade 8-Bit',
+          stack: '"Press Start 2P", ui-monospace, monospace'
+        },
+        caveat: {
+          label: 'Manuscrita',
+          stack: '"Caveat", cursive, sans-serif'
+        },
+        mono: {
+          label: 'Terminal',
+          stack: 'ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace'
+        },
+        serif: {
+          label: 'Editorial',
+          stack: 'ui-serif, "New York", Georgia, Cambria, "Times New Roman", serif'
+        },
+        rounded: {
+          label: 'Redondeada',
+          stack: 'ui-rounded, "SF Pro Rounded", "Trebuchet MS", "Segoe UI", sans-serif'
+        }
+      };
+
+      let currentConfigState = { opacity: 42, clockFont: 'moderna' };
+
+      function showFallback() {
+        if (wallpaperFallback) wallpaperFallback.classList.add('visible');
+        if (wallpaperPhoto) wallpaperPhoto.style.opacity = '0';
+      }
+
+      function saveBrowserConfig(cfgObj) {
+        const serialized = JSON.stringify(cfgObj);
+        try {
+          localStorage.setItem(STORAGE_KEY_CONFIG, serialized);
+        } catch (err) {
+          /* Ignorar si el almacenamiento local está restringido */
+        }
+        try {
+          document.cookie = `${STORAGE_KEY_CONFIG}=${encodeURIComponent(serialized)}; max-age=31536000; path=/; SameSite=Lax`;
+        } catch (err) {
+          /* Ignorar si las cookies están deshabilitadas */
+        }
+        try {
+          window.name = `SIMIRE_CFG:${serialized}`;
+        } catch (err) {
+          /* Ignorar error de window.name */
+        }
+      }
+
+      function loadBrowserConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_CONFIG) || localStorage.getItem('simire_glass_opacity');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed === 'number') return { opacity: parsed, clockFont: 'moderna' };
+            if (parsed && typeof parsed.opacity !== 'undefined') {
+              return { opacity: parsed.opacity, clockFont: parsed.clockFont || 'moderna' };
+            }
+          }
+        } catch (err) {
+          /* Continuar con respaldo */
+        }
+        try {
+          const match = document.cookie.match(new RegExp(`(?:^|; )${STORAGE_KEY_CONFIG}=([^;]*)`));
+          if (match && match[1]) {
+            const parsed = JSON.parse(decodeURIComponent(match[1]));
+            if (parsed && typeof parsed.opacity !== 'undefined') {
+              return { opacity: parsed.opacity, clockFont: parsed.clockFont || 'moderna' };
+            }
+          }
+        } catch (err) {
+          /* Continuar con respaldo */
+        }
+        try {
+          if (typeof window.name === 'string' && window.name.startsWith('SIMIRE_CFG:')) {
+            const parsed = JSON.parse(window.name.slice('SIMIRE_CFG:'.length));
+            if (parsed && typeof parsed.opacity !== 'undefined') {
+              return { opacity: parsed.opacity, clockFont: parsed.clockFont || 'moderna' };
+            }
+          }
+        } catch (err) {
+          /* Usar valores por defecto */
+        }
+        return { opacity: 42, clockFont: 'moderna' };
+      }
+
+      function applyGlassOpacity(percent, persist = true) {
+        const val = Math.min(85, Math.max(15, Number(percent) || 42));
+        const baseAlpha = (val / 100).toFixed(2);
+        const strongAlpha = Math.min(0.92, (val / 100) + 0.12).toFixed(2);
+        document.documentElement.style.setProperty('--glass-bg', `rgba(14, 17, 27, ${baseAlpha})`);
+        document.documentElement.style.setProperty('--glass-bg-strong', `rgba(12, 15, 25, ${strongAlpha})`);
+        if (opacityValueBadge) opacityValueBadge.textContent = `${val}%`;
+        if (opacitySlider) opacitySlider.value = String(val);
+        currentConfigState.opacity = val;
+        if (persist) {
+          saveBrowserConfig(currentConfigState);
+        }
+      }
+
+      function applyClockFont(fontKey, persist = true) {
+        const key = CLOCK_FONTS[fontKey] ? fontKey : 'moderna';
+        const fontDef = CLOCK_FONTS[key];
+        document.documentElement.style.setProperty('--clock-font', fontDef.stack);
+        if (clockFontBadge) clockFontBadge.textContent = fontDef.label;
+        if (clockFontOptions) {
+          clockFontOptions.querySelectorAll('.font-option-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.font === key);
+          });
+        }
+        currentConfigState.clockFont = key;
+        if (persist) {
+          saveBrowserConfig(currentConfigState);
+        }
+      }
+
+      const initialConfig = loadBrowserConfig();
+      applyGlassOpacity(initialConfig.opacity, false);
+      applyClockFont(initialConfig.clockFont, false);
+
+      if (opacitySlider) {
+        opacitySlider.addEventListener('input', (e) => applyGlassOpacity(e.target.value, true));
+        opacitySlider.addEventListener('change', (e) => applyGlassOpacity(e.target.value, true));
+      }
+
+      if (clockFontOptions) {
+        clockFontOptions.addEventListener('click', (e) => {
+          const btn = e.target.closest('.font-option-btn');
+          if (!btn) return;
+          applyClockFont(btn.dataset.font, true);
+        });
+      }
+
+      if (wallpaperPhoto) {
+        wallpaperPhoto.addEventListener('error', showFallback);
+        if (wallpaperPhoto.complete && wallpaperPhoto.naturalWidth === 0) {
+          showFallback();
+        }
+      }
+
+      /* ========================================================================
+         2. PALETA DE COLORES POR ASIGNATURA (COLOR COMPLETO POR CUADRADO)
+         ======================================================================== */
+      const SUBJECT_THEMES = {
+        SOM: {
+          bg: 'rgba(14, 165, 233, 0.34)',
+          border: 'rgba(125, 211, 252, 0.56)',
+          dot: '#38bdf8'
+        },
+        REDES: {
+          bg: 'rgba(139, 92, 246, 0.34)',
+          border: 'rgba(196, 181, 253, 0.56)',
+          dot: '#a78bfa'
+        },
+        MONTAJE: {
+          bg: 'rgba(244, 114, 182, 0.34)',
+          border: 'rgba(249, 168, 212, 0.56)',
+          dot: '#f472b6'
+        },
+        OFIMATICA: {
+          bg: 'rgba(16, 185, 129, 0.32)',
+          border: 'rgba(110, 231, 183, 0.54)',
+          dot: '#34d399'
+        },
+        IPE: {
+          bg: 'rgba(245, 158, 11, 0.32)',
+          border: 'rgba(253, 186, 116, 0.54)',
+          dot: '#fbbf24'
+        },
+        INGLES: {
+          bg: 'rgba(99, 102, 241, 0.34)',
+          border: 'rgba(165, 180, 252, 0.56)',
+          dot: '#818cf8'
+        },
+        SOSTENIBILIDAD: {
+          bg: 'rgba(20, 184, 166, 0.32)',
+          border: 'rgba(94, 234, 212, 0.54)',
+          dot: '#2dd4bf'
+        },
+        REFUERZO: {
+          bg: 'transparent',
+          border: 'rgba(255, 255, 255, 0.16)',
+          dot: 'rgba(255, 255, 255, 0.6)'
+        }
+      };
+
+      /* ========================================================================
+         3. DATOS OFICIALES DEL HORARIO 1º SMR (26-27)
+         ======================================================================== */
+      const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+
+      const TIME_SLOTS = [
+        { start: '08:30', end: '09:20', label: '1ª sesión' },
+        { start: '09:20', end: '10:10', label: '2ª sesión' },
+        { start: '10:10', end: '11:00', label: '3ª sesión' },
+        { start: '11:00', end: '11:20', label: 'Recreo', isBreak: true },
+        { start: '11:20', end: '12:10', label: '4ª sesión' },
+        { start: '12:10', end: '13:00', label: '5ª sesión' },
+        { start: '13:00', end: '13:50', label: '6ª sesión' },
+        { start: '13:50', end: '14:40', label: '7ª sesión' },
+        { start: '14:40', end: '15:30', label: 'Refuerzo 1', isExtra: true },
+        { start: '15:30', end: '16:45', label: 'Refuerzo 2', isExtra: true }
+      ];
+
+      // Matriz [slotIndex][dayIndex (0=Lun .. 4=Vie)]
+      const SCHEDULE_MATRIX = [
+        // 08:30 - 09:20
+        [
+          { short: 'SOM', full: 'SOM 26-27 · Sistemas Operativos Monopuesto', module: 'SOM 26-27', teacher: 'Enrique Prieto', theme: 'SOM' },
+          { short: 'A. Ofimáticas', full: 'Aplicaciones Ofimáticas', module: 'Aplicaciones Ofimáticas', teacher: 'Jaime Antonio Losada', theme: 'OFIMATICA' },
+          { short: 'Montaje', full: 'Montaje 26-27 · Montaje y Mantenimiento de Equipos', module: 'Montaje 26-27', teacher: 'Conchi Marcos Ramos', theme: 'MONTAJE' },
+          { short: 'Inglés Prof.', full: '1º SIMIRE Inglés Profesional', module: '1º SIMIRE Inglés Profesional', teacher: 'Maria Lucia Gonzalez Castro', theme: 'INGLES' },
+          { short: 'Redes Locais', full: 'Redes locais (MP0225)', module: 'Redes locais (MP0225)', teacher: 'Carlos Comesaña', theme: 'REDES' }
+        ],
+        // 09:20 - 10:10
+        [
+          { short: 'SOM', full: 'SOM 26-27 · Sistemas Operativos Monopuesto', module: 'SOM 26-27', teacher: 'Enrique Prieto', theme: 'SOM' },
+          { short: 'A. Ofimáticas', full: 'Aplicaciones Ofimáticas', module: 'Aplicaciones Ofimáticas', teacher: 'Jaime Antonio Losada', theme: 'OFIMATICA' },
+          { short: 'Montaje', full: 'Montaje 26-27 · Montaje y Mantenimiento de Equipos', module: 'Montaje 26-27', teacher: 'Conchi Marcos Ramos', theme: 'MONTAJE' },
+          { short: 'Inglés Prof.', full: '1º SIMIRE Inglés Profesional', module: '1º SIMIRE Inglés Profesional', teacher: 'Maria Lucia Gonzalez Castro', theme: 'INGLES' },
+          { short: 'Redes Locais', full: 'Redes locais (MP0225)', module: 'Redes locais (MP0225)', teacher: 'Carlos Comesaña', theme: 'REDES' }
+        ],
+        // 10:10 - 11:00
+        [
+          { short: 'Redes Locais', full: 'Redes locais (MP0225)', module: 'Redes locais (MP0225)', teacher: 'Carlos Comesaña', theme: 'REDES' },
+          { short: 'A. Ofimáticas', full: 'Aplicaciones Ofimáticas', module: 'Aplicaciones Ofimáticas', teacher: 'Jaime Antonio Losada', theme: 'OFIMATICA' },
+          { short: 'IPE 1', full: 'IPE 1 26-27 · Itinerario Personal para la Empleabilidad', module: 'IPE 1 26-27', teacher: 'Daniel Rivas', theme: 'IPE' },
+          { short: 'IPE 1', full: 'IPE 1 26-27 · Itinerario Personal para la Empleabilidad', module: 'IPE 1 26-27', teacher: 'Daniel Rivas', theme: 'IPE' },
+          { short: 'SOM', full: 'SOM 26-27 · Sistemas Operativos Monopuesto', module: 'SOM 26-27', teacher: 'Enrique Prieto', theme: 'SOM' }
+        ],
+        // 11:00 - 11:20 (RECREO)
+        [
+          { isBreak: true, short: 'RECREO' },
+          { isBreak: true, short: 'RECREO' },
+          { isBreak: true, short: 'RECREO' },
+          { isBreak: true, short: 'RECREO' },
+          { isBreak: true, short: 'RECREO' }
+        ],
+        // 11:20 - 12:10
+        [
+          { short: 'Redes Locais', full: 'Redes locais (MP0225)', module: 'Redes locais (MP0225)', teacher: 'Carlos Comesaña', theme: 'REDES' },
+          { short: 'SOM', full: 'SOM 26-27 · Sistemas Operativos Monopuesto', module: 'SOM 26-27', teacher: 'Enrique Prieto', theme: 'SOM' },
+          { short: 'Sostenibilidad', full: 'Sostenibilidad Aplicada al Sistema Productivo', module: 'Sostenibilidad Aplicada', teacher: 'Daniel Rivas', theme: 'SOSTENIBILIDAD' },
+          { short: 'Montaje', full: 'Montaje 26-27 · Montaje y Mantenimiento de Equipos', module: 'Montaje 26-27', teacher: 'Conchi Marcos Ramos', theme: 'MONTAJE' },
+          { short: 'SOM', full: 'SOM 26-27 · Sistemas Operativos Monopuesto', module: 'SOM 26-27', teacher: 'Enrique Prieto', theme: 'SOM' }
+        ],
+        // 12:10 - 13:00
+        [
+          { short: 'Redes Locais', full: 'Redes locais (MP0225)', module: 'Redes locais (MP0225)', teacher: 'Carlos Comesaña', theme: 'REDES' },
+          { short: 'SOM', full: 'SOM 26-27 · Sistemas Operativos Monopuesto', module: 'SOM 26-27', teacher: 'Enrique Prieto', theme: 'SOM' },
+          { short: 'Redes Locais', full: 'Redes locais (MP0225)', module: 'Redes locais (MP0225)', teacher: 'Carlos Comesaña', theme: 'REDES' },
+          { short: 'Montaje', full: 'Montaje 26-27 · Montaje y Mantenimiento de Equipos', module: 'Montaje 26-27', teacher: 'Conchi Marcos Ramos', theme: 'MONTAJE' },
+          { short: 'Redes Locais', full: 'Redes locais (MP0225)', module: 'Redes locais (MP0225)', teacher: 'Carlos Comesaña', theme: 'REDES' }
+        ],
+        // 13:00 - 13:50
+        [
+          { short: 'IPE 1', full: 'IPE 1 26-27 · Itinerario Personal para la Empleabilidad', module: 'IPE 1 26-27', teacher: 'Daniel Rivas', theme: 'IPE' },
+          { short: 'Montaje', full: 'Montaje 26-27 · Montaje y Mantenimiento de Equipos', module: 'Montaje 26-27', teacher: 'Conchi Marcos Ramos', theme: 'MONTAJE' },
+          { short: 'Montaje', full: 'Montaje 26-27 · Montaje y Mantenimiento de Equipos', module: 'Montaje 26-27', teacher: 'Conchi Marcos Ramos', theme: 'MONTAJE' },
+          { short: 'A. Ofimáticas', full: 'Aplicaciones Ofimáticas', module: 'Aplicaciones Ofimáticas', teacher: 'Jaime Antonio Losada', theme: 'OFIMATICA' },
+          { short: 'Redes Locais', full: 'Redes locais (MP0225)', module: 'Redes locais (MP0225)', teacher: 'Carlos Comesaña', theme: 'REDES' }
+        ],
+        // 13:50 - 14:40
+        [
+          { short: 'IPE 1', full: 'IPE 1 26-27 · Itinerario Personal para la Empleabilidad', module: 'IPE 1 26-27', teacher: 'Daniel Rivas', theme: 'IPE' },
+          { short: 'Montaje', full: 'Montaje 26-27 · Montaje y Mantenimiento de Equipos', module: 'Montaje 26-27', teacher: 'Conchi Marcos Ramos', theme: 'MONTAJE' },
+          { short: 'Montaje', full: 'Montaje 26-27 · Montaje y Mantenimiento de Equipos', module: 'Montaje 26-27', teacher: 'Conchi Marcos Ramos', theme: 'MONTAJE' },
+          { short: 'A. Ofimáticas', full: 'Aplicaciones Ofimáticas', module: 'Aplicaciones Ofimáticas', teacher: 'Jaime Antonio Losada', theme: 'OFIMATICA' },
+          { isFree: true, short: 'Libre', full: 'Sin clase lectiva', module: 'Horario libre', teacher: '—', theme: 'REFUERZO' }
+        ],
+        // 14:40 - 15:30 (EXTRA 1)
+        [
+          { short: 'REFUERZO', full: 'Refuerzo · IPE 1 26-27', module: 'IPE 1 26-27', teacher: 'Daniel Rivas', theme: 'REFUERZO' },
+          { isFree: true, short: 'Sin refuerzo', full: 'Sin clase de refuerzo', module: 'Tarde libre', teacher: '—', theme: 'REFUERZO' },
+          { short: 'REFUERZO', full: 'Refuerzo · Redes locais (MP0225)', module: 'Redes locais (MP0225)', teacher: 'Carlos Comesaña', theme: 'REFUERZO' },
+          { short: 'REFUERZO', full: 'Refuerzo · 1º SIMIRE Inglés Profesional', module: '1º SIMIRE Inglés Profesional', teacher: 'Maria Lucia Gonzalez Castro', theme: 'REFUERZO' },
+          { isFree: true, short: 'Sin refuerzo', full: 'Sin clase de refuerzo', module: 'Tarde libre', teacher: '—', theme: 'REFUERZO' }
+        ],
+        // 15:30 - 16:45 (EXTRA 2)
+        [
+          { short: 'REFUERZO', full: 'Refuerzo · SOM 26-27', module: 'SOM 26-27', teacher: 'Enrique Prieto', theme: 'REFUERZO' },
+          { isFree: true, short: 'Sin refuerzo', full: 'Sin clase de refuerzo', module: 'Tarde libre', teacher: '—', theme: 'REFUERZO' },
+          { short: 'REFUERZO', full: 'Refuerzo · Aplicaciones Ofimáticas', module: 'Aplicaciones Ofimáticas', teacher: 'Jaime Antonio Losada', theme: 'REFUERZO' },
+          { short: 'REFUERZO', full: 'Refuerzo · IPE 1 26-27', module: 'IPE 1 26-27', teacher: 'Daniel Rivas', theme: 'REFUERZO' },
+          { isFree: true, short: 'Sin refuerzo', full: 'Sin clase de refuerzo', module: 'Tarde libre', teacher: '—', theme: 'REFUERZO' }
+        ]
+      ];
+
+      /* ========================================================================
+         4. ESTADO INTERACTIVO Y UTILIDADES HORARIAS
+         ======================================================================== */
+      let showExtraHours = false;
+      const nowInit = new Date();
+      const jsDayInit = nowInit.getDay(); // 0=Dom, 1=Lun..5=Vie, 6=Sab
+      let mobileSelectedDay = (jsDayInit >= 1 && jsDayInit <= 5) ? jsDayInit - 1 : 0;
+
+      function timeToSeconds(hhmm) {
+        const [h, m] = hhmm.split(':').map(Number);
+        return h * 3600 + m * 60;
+      }
+
+      function getCurrentDayIndex(dateObj) {
+        const d = dateObj.getDay();
+        return (d >= 1 && d <= 5) ? d - 1 : -1;
+      }
+
+      function getActiveSlotIndex(dateObj) {
+        const dayIdx = getCurrentDayIndex(dateObj);
+        if (dayIdx === -1) return -1;
+        const nowSec = dateObj.getHours() * 3600 + dateObj.getMinutes() * 60 + dateObj.getSeconds();
+        for (let i = 0; i < TIME_SLOTS.length; i++) {
+          const s = timeToSeconds(TIME_SLOTS[i].start);
+          const e = timeToSeconds(TIME_SLOTS[i].end);
+          if (nowSec >= s && nowSec < e) {
+            return i;
+          }
+        }
+        return -1;
+      }
+
+      /* ========================================================================
+         5. TOOLTIP FLOTANTE LIQUID GLASS (ASIGNATURAS Y EXÁMENES)
+         ======================================================================== */
+      const tooltipEl = document.getElementById('subjectTooltip');
+      const ttAcronym = document.getElementById('ttAcronym');
+      const ttTime = document.getElementById('ttTime');
+      const ttTitle = document.getElementById('ttTitle');
+      const ttRow1Label = document.getElementById('ttRow1Label');
+      const ttModule = document.getElementById('ttModule');
+      const ttRow2Label = document.getElementById('ttRow2Label');
+      const ttTeacher = document.getElementById('ttTeacher');
+      const ttRow3Label = document.getElementById('ttRow3Label');
+      const ttDay = document.getElementById('ttDay');
+
+      function positionTooltip(clientX, clientY) {
+        if (!tooltipEl) return;
+        const pad = 14;
+        const rect = tooltipEl.getBoundingClientRect();
+        const w = rect.width || 280;
+        const h = rect.height || 145;
+        let x = clientX + 16;
+        let y = clientY + 16;
+        if (x + w + pad > window.innerWidth) {
+          x = Math.max(pad, clientX - w - 16);
+        }
+        if (y + h + pad > window.innerHeight) {
+          y = Math.max(pad, clientY - h - 16);
+        }
+        tooltipEl.style.left = `${x}px`;
+        tooltipEl.style.top = `${y}px`;
+      }
+
+      function showSubjectTooltip(cell, slot, dayIdx, clientX, clientY) {
+        if (!tooltipEl || !cell || cell.isBreak) return;
+        const palette = SUBJECT_THEMES[cell.theme] || SUBJECT_THEMES.SOM;
+        tooltipEl.style.setProperty('--tt-bg', palette.bg === 'transparent' ? 'rgba(255,255,255,0.16)' : palette.bg);
+        tooltipEl.style.setProperty('--tt-border', palette.border);
+
+        ttAcronym.textContent = cell.short;
+        ttTime.textContent = `${slot.start} – ${slot.end}`;
+        ttTitle.textContent = cell.full || cell.short;
+        ttRow1Label.textContent = 'Módulo:';
+        ttModule.textContent = cell.module || cell.short;
+        ttRow2Label.textContent = 'Docente:';
+        ttTeacher.textContent = cell.teacher || '—';
+        ttRow3Label.textContent = 'Día y tramo:';
+        ttDay.textContent = `${DAYS[dayIdx]} · ${slot.label}`;
+
+        tooltipEl.classList.add('visible');
+        positionTooltip(clientX, clientY);
+      }
+
+      function formatRemainingTime(targetIso) {
+        const target = new Date(targetIso);
+        const now = new Date();
+        const diffMs = target.getTime() - now.getTime();
+        if (Number.isNaN(target.getTime())) return 'Próximamente';
+        if (diffMs <= 0) return 'En curso / Finalizado';
+        const totalMins = Math.floor(diffMs / 60000);
+        const days = Math.floor(totalMins / 1440);
+        const hours = Math.floor((totalMins % 1440) / 60);
+        const mins = totalMins % 60;
+        if (days > 0) return `Faltan ${days}d ${hours}h ${mins}m`;
+        return `Faltan ${hours}h ${mins}m`;
+      }
+
+      function showExamTooltip(itemEl, clientX, clientY) {
+        if (!tooltipEl || !itemEl) return;
+        tooltipEl.style.setProperty('--tt-bg', itemEl.dataset.bg || 'rgba(14, 165, 233, 0.34)');
+        tooltipEl.style.setProperty('--tt-border', itemEl.dataset.border || 'rgba(125, 211, 252, 0.56)');
+
+        ttAcronym.textContent = itemEl.dataset.acronym || 'Examen';
+        ttTime.textContent = formatRemainingTime(itemEl.dataset.date);
+        ttTitle.textContent = itemEl.dataset.info || 'Prueba evaluable';
+        ttRow1Label.textContent = 'Módulo:';
+        ttModule.textContent = itemEl.dataset.module || '1º SMR';
+        ttRow2Label.textContent = 'Docente:';
+        ttTeacher.textContent = itemEl.dataset.teacher || '—';
+        ttRow3Label.textContent = 'Fecha:';
+        ttDay.textContent = itemEl.dataset.dateLabel || '—';
+
+        tooltipEl.classList.add('visible');
+        positionTooltip(clientX, clientY);
+      }
+
+      function hideTooltip() {
+        if (tooltipEl) tooltipEl.classList.remove('visible');
+      }
+
+      document.addEventListener('pointerdown', (e) => {
+        if (!e.target.closest('.subject-tile') && !e.target.closest('.mobile-class-card') && !e.target.closest('.notice-item')) {
+          hideTooltip();
+        }
+      });
+
+      /* ========================================================================
+         6. RENDERIZADO DE HORARIO SEMANAL (PC) Y DIARIO (MÓVIL)
+         ======================================================================== */
+      const desktopWeekGrid = document.getElementById('desktopWeekGrid');
+      const mobileDayList = document.getElementById('mobileDayList');
+      const mobileDayTabs = document.getElementById('mobileDayTabs');
+      const schedulePanel = document.getElementById('schedulePanel');
+      const extraToggleBtn = document.getElementById('extraToggleBtn');
+      const extraToggleLabel = document.getElementById('extraToggleLabel');
+
+      function renderDesktopWeek() {
+        if (!desktopWeekGrid) return;
+        const now = new Date();
+        const todayIdx = getCurrentDayIndex(now);
+        const activeSlotIdx = getActiveSlotIndex(now);
+        const visibleSlots = TIME_SLOTS.filter((s) => showExtraHours || !s.isExtra);
+
+        desktopWeekGrid.innerHTML = '';
+
+        // Columna de horas
+        const timeCol = document.createElement('div');
+        timeCol.className = 'time-axis-col';
+
+        const spacer = document.createElement('div');
+        spacer.className = 'col-header-spacer';
+        spacer.textContent = 'Horario';
+        timeCol.appendChild(spacer);
+
+        visibleSlots.forEach((slot) => {
+          const box = document.createElement('div');
+          box.className = 'time-slot-box' + (slot.isBreak ? ' is-break' : '') + (slot.isExtra ? ' is-extra-slot' : '');
+          box.textContent = `${slot.start} – ${slot.end}`;
+          timeCol.appendChild(box);
+        });
+        desktopWeekGrid.appendChild(timeCol);
+
+        // 5 Columnas de días (Lunes a Viernes)
+        for (let dayIdx = 0; dayIdx < 5; dayIdx++) {
+          const isToday = dayIdx === todayIdx;
+          const dayCol = document.createElement('div');
+          dayCol.className = 'day-column' + (isToday ? ' is-today-col' : '');
+
+          const header = document.createElement('div');
+          header.className = 'day-col-header';
+          header.innerHTML = `<span>${DAYS[dayIdx]}</span>${isToday ? '<span class="today-badge">Hoy</span>' : ''}`;
+          dayCol.appendChild(header);
+
+          visibleSlots.forEach((slot, sIdx) => {
+            const cell = SCHEDULE_MATRIX[sIdx][dayIdx];
+            const tile = document.createElement('div');
+
+            if (cell.isBreak) {
+              tile.className = 'subject-tile is-break';
+              tile.innerHTML = `<span class="break-label">Recreo</span>`;
+            } else {
+              const palette = SUBJECT_THEMES[cell.theme] || SUBJECT_THEMES.SOM;
+              const isCurrent = isToday && sIdx === activeSlotIdx && !cell.isFree;
+              tile.className = 'subject-tile'
+                + (cell.isFree ? ' is-free-slot' : '')
+                + (slot.isExtra ? ' is-extra-slot' : '')
+                + (isCurrent ? ' is-current-slot' : '');
+
+              tile.style.setProperty('--card-bg', palette.bg);
+              tile.style.setProperty('--card-border', palette.border);
+              tile.style.setProperty('--card-dot', palette.dot);
+
+              const shortTeacher = cell.teacher && cell.teacher !== '—'
+                ? cell.teacher.split(' ').slice(0, 2).join(' ')
+                : '';
+
+              tile.innerHTML = `
+                <div class="subject-tile-top">
+                  <span class="subject-dot"></span>
+                  <span class="subject-title">${cell.short}</span>
+                </div>
+                ${shortTeacher ? `<div class="subject-meta"><span>${shortTeacher}</span></div>` : ''}
+              `;
+
+              tile.addEventListener('pointerenter', (e) => showSubjectTooltip(cell, slot, dayIdx, e.clientX, e.clientY));
+              tile.addEventListener('pointermove', (e) => positionTooltip(e.clientX, e.clientY));
+              tile.addEventListener('pointerleave', hideTooltip);
+              tile.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showSubjectTooltip(cell, slot, dayIdx, e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+              });
+            }
+            dayCol.appendChild(tile);
+          });
+
+          desktopWeekGrid.appendChild(dayCol);
+        }
+      }
+
+      function renderMobileDay(dayIdx) {
+        if (!mobileDayList) return;
+        const now = new Date();
+        const todayIdx = getCurrentDayIndex(now);
+        const activeSlotIdx = getActiveSlotIndex(now);
+        const visibleSlots = TIME_SLOTS.filter((s) => showExtraHours || !s.isExtra);
+
+        if (mobileDayTabs) {
+          mobileDayTabs.querySelectorAll('.mobile-day-btn').forEach((btn) => {
+            const d = Number(btn.dataset.day);
+            btn.classList.toggle('active', d === dayIdx);
+            btn.classList.toggle('is-today-tab', d === todayIdx);
+          });
+        }
+
+        mobileDayList.classList.toggle('is-today-mobile', dayIdx === todayIdx);
+        mobileDayList.innerHTML = '';
+
+        visibleSlots.forEach((slot, sIdx) => {
+          const cell = SCHEDULE_MATRIX[sIdx][dayIdx];
+          const card = document.createElement('div');
+
+          if (cell.isBreak) {
+            card.className = 'mobile-class-card is-break';
+            card.innerHTML = `
+              <span class="break-label">Recreo</span>
+              <span class="mobile-card-time">${slot.start} – ${slot.end}</span>
+            `;
+          } else {
+            const palette = SUBJECT_THEMES[cell.theme] || SUBJECT_THEMES.SOM;
+            const isCurrent = dayIdx === todayIdx && sIdx === activeSlotIdx && !cell.isFree;
+            card.className = 'mobile-class-card'
+              + (cell.isFree ? ' is-free-slot' : '')
+              + (slot.isExtra ? ' is-extra-slot' : '')
+              + (isCurrent ? ' is-current-slot' : '');
+
+            card.style.setProperty('--card-bg', palette.bg);
+            card.style.setProperty('--card-border', palette.border);
+            card.style.setProperty('--card-dot', palette.dot);
+
+            card.innerHTML = `
+              <div class="mobile-card-left">
+                <span class="subject-dot"></span>
+                <div class="mobile-card-info">
+                  <div class="mobile-card-title">${cell.short}</div>
+                  <div class="mobile-card-sub">${cell.teacher}</div>
+                </div>
+              </div>
+              <div class="mobile-card-right">
+                <span class="mobile-card-time">${slot.start} – ${slot.end}</span>
+              </div>
+            `;
+
+            card.addEventListener('click', (e) => {
+              e.stopPropagation();
+              showSubjectTooltip(cell, slot, dayIdx, e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+            });
+          }
+
+          mobileDayList.appendChild(card);
+        });
+      }
+
+      if (mobileDayTabs) {
+        mobileDayTabs.addEventListener('click', (e) => {
+          const btn = e.target.closest('.mobile-day-btn');
+          if (!btn) return;
+          mobileSelectedDay = Number(btn.dataset.day);
+          renderMobileDay(mobileSelectedDay);
+        });
+      }
+
+      if (extraToggleBtn) {
+        extraToggleBtn.addEventListener('click', () => {
+          showExtraHours = !showExtraHours;
+          extraToggleBtn.setAttribute('aria-expanded', String(showExtraHours));
+          if (schedulePanel) schedulePanel.classList.toggle('has-extra', showExtraHours);
+          if (extraToggleLabel) {
+            extraToggleLabel.textContent = showExtraHours ? 'Ocultar 2 horas extra' : 'Ver 2 horas extra';
+          }
+          renderDesktopWeek();
+          renderMobileDay(mobileSelectedDay);
+        });
+      }
+
+      /* ========================================================================
+         7. RELOJ EN VIVO, ESTADO EN CURSO, CUENTA ATRÁS Y SIGUIENTE SESIÓN
+         ======================================================================== */
+      const clockText = document.getElementById('clockText');
+      const dateText = document.getElementById('dateText');
+      const statusBadgeText = document.getElementById('statusBadgeText');
+      const countdownText = document.getElementById('countdownText');
+      const nowCurrentBox = document.getElementById('nowCurrentBox');
+      const nowTitle = document.getElementById('nowTitle');
+      const nowSub = document.getElementById('nowSub');
+      const progressBarFill = document.getElementById('progressBarFill');
+      const nextName = document.getElementById('nextName');
+      const nextTime = document.getElementById('nextTime');
+
+      let lastRenderedSlotKey = '';
+
+      function findNextSession(now) {
+        const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        const todayIdx = getCurrentDayIndex(now);
+
+        if (todayIdx !== -1) {
+          for (let s = 0; s < TIME_SLOTS.length; s++) {
+            const slot = TIME_SLOTS[s];
+            const cell = SCHEDULE_MATRIX[s][todayIdx];
+            if (cell.isBreak || cell.isFree) continue;
+            if (timeToSeconds(slot.start) > nowSec) {
+              return { dayLabel: 'Hoy', slot, cell };
+            }
+          }
+        }
+
+        // Buscar siguiente día lectivo
+        for (let offset = 1; offset <= 7; offset++) {
+          const futureDate = new Date(now.getTime() + offset * 86400000);
+          const fDayIdx = getCurrentDayIndex(futureDate);
+          if (fDayIdx !== -1) {
+            for (let s = 0; s < TIME_SLOTS.length; s++) {
+              const slot = TIME_SLOTS[s];
+              const cell = SCHEDULE_MATRIX[s][fDayIdx];
+              if (!cell.isBreak && !cell.isFree) {
+                return { dayLabel: offset === 1 ? 'Mañana' : DAYS[fDayIdx], slot, cell };
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      function updateLiveStatus() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        if (clockText) clockText.textContent = `${hh}:${mm}:${ss}`;
+
+        const bigClockDisplay = document.getElementById('bigClockDisplay');
+        const bigDateDisplay = document.getElementById('bigDateDisplay');
+        if (bigClockDisplay) bigClockDisplay.textContent = `${hh}:${mm}:${ss}`;
+        if (bigDateDisplay) {
+          bigDateDisplay.textContent = now.toLocaleDateString('es-ES', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          });
+        }
+
+        if (dateText) {
+          const formattedDate = now.toLocaleDateString('es-ES', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long'
+          });
+          dateText.textContent = formattedDate;
+        }
+
+        const todayIdx = getCurrentDayIndex(now);
+        const activeSlotIdx = getActiveSlotIndex(now);
+        const slotKey = `${todayIdx}-${activeSlotIdx}`;
+        if (slotKey !== lastRenderedSlotKey) {
+          lastRenderedSlotKey = slotKey;
+          renderDesktopWeek();
+          renderMobileDay(mobileSelectedDay);
+        }
+
+        const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        const nextInfo = findNextSession(now);
+
+        if (todayIdx !== -1 && activeSlotIdx !== -1) {
+          const slot = TIME_SLOTS[activeSlotIdx];
+          const cell = SCHEDULE_MATRIX[activeSlotIdx][todayIdx];
+          const startSec = timeToSeconds(slot.start);
+          const endSec = timeToSeconds(slot.end);
+          const remSec = Math.max(0, endSec - nowSec);
+          const remM = Math.floor(remSec / 60);
+          const remS = remSec % 60;
+          const pct = Math.min(100, Math.max(0, ((nowSec - startSec) / (endSec - startSec)) * 100));
+
+          if (cell.isBreak) {
+            statusBadgeText.textContent = 'En descanso';
+            countdownText.textContent = `Quedan ${remM}m ${String(remS).padStart(2, '0')}s`;
+            nowTitle.textContent = 'Recreo · Descanso';
+            nowSub.textContent = `${slot.start} – ${slot.end}`;
+            nowCurrentBox.style.setProperty('--now-bg', 'rgba(255, 255, 255, 0.14)');
+            nowCurrentBox.style.setProperty('--now-border', 'rgba(255, 255, 255, 0.30)');
+            progressBarFill.style.width = `${pct.toFixed(1)}%`;
+          } else if (cell.isFree) {
+            statusBadgeText.textContent = 'Hora libre';
+            countdownText.textContent = `Quedan ${remM}m ${String(remS).padStart(2, '0')}s`;
+            nowTitle.textContent = cell.short;
+            nowSub.textContent = `${slot.start} – ${slot.end}`;
+            nowCurrentBox.style.setProperty('--now-bg', 'rgba(255, 255, 255, 0.10)');
+            nowCurrentBox.style.setProperty('--now-border', 'rgba(255, 255, 255, 0.24)');
+            progressBarFill.style.width = `${pct.toFixed(1)}%`;
+          } else {
+            const palette = SUBJECT_THEMES[cell.theme] || SUBJECT_THEMES.SOM;
+            statusBadgeText.textContent = 'En curso';
+            countdownText.textContent = `Quedan ${remM}m ${String(remS).padStart(2, '0')}s`;
+            nowTitle.textContent = cell.full;
+            nowSub.textContent = `${cell.teacher} · ${slot.start} – ${slot.end}`;
+            nowCurrentBox.style.setProperty('--now-bg', palette.bg === 'transparent' ? 'rgba(255, 255, 255, 0.14)' : palette.bg);
+            nowCurrentBox.style.setProperty('--now-border', palette.border);
+            progressBarFill.style.width = `${pct.toFixed(1)}%`;
+          }
+
+          if (nextInfo) {
+            nextName.textContent = `${nextInfo.cell.short} (${nextInfo.cell.teacher.split(' ')[0]})`;
+            nextTime.textContent = `${nextInfo.dayLabel === 'Hoy' ? '' : nextInfo.dayLabel + ' '}${nextInfo.slot.start}`;
+          } else {
+            nextName.textContent = 'Fin de jornada';
+            nextTime.textContent = '—';
+          }
+        } else {
+          // Fuera de horario lectivo -> Próxima sesión con barra atrás del todo (0%)
+          statusBadgeText.textContent = 'Próxima sesión';
+          progressBarFill.style.width = '0%';
+
+          if (nextInfo) {
+            const palette = SUBJECT_THEMES[nextInfo.cell.theme] || SUBJECT_THEMES.SOM;
+            countdownText.textContent = `${nextInfo.dayLabel} · ${nextInfo.slot.start}`;
+            nowTitle.textContent = nextInfo.cell.full;
+            nowSub.textContent = `${nextInfo.cell.teacher} · ${nextInfo.slot.start} – ${nextInfo.slot.end}`;
+            nowCurrentBox.style.setProperty('--now-bg', palette.bg === 'transparent' ? 'rgba(255, 255, 255, 0.14)' : palette.bg);
+            nowCurrentBox.style.setProperty('--now-border', palette.border);
+
+            nextName.textContent = `${nextInfo.dayLabel} a primera hora`;
+            nextTime.textContent = nextInfo.slot.start;
+          } else {
+            countdownText.textContent = 'Sin sesiones';
+            nowTitle.textContent = 'Jornada finalizada';
+            nowSub.textContent = '1º SMR · SIMIRE';
+            progressBarFill.style.width = '0%';
+            nextName.textContent = '—';
+            nextTime.textContent = '—';
+          }
+        }
+      }
+
+      /* ========================================================================
+         8. SCROLL TÁCTIL Y POR ARRASTRE CON RATÓN EN EXÁMENES Y ACCESOS DIRECTOS
+         ======================================================================== */
+      function enableDragScroll(container) {
+        if (!container) {
+          return { didDrag: () => false };
+        }
+        let isDown = false;
+        let startY = 0;
+        let startScrollTop = 0;
+        let moved = false;
+
+        container.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch') return;
+          isDown = true;
+          moved = false;
+          startY = e.clientY;
+          startScrollTop = container.scrollTop;
+          container.classList.add('is-dragging');
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!isDown) return;
+          const dy = e.clientY - startY;
+          if (Math.abs(dy) > 4) {
+            moved = true;
+            hideTooltip();
+          }
+          container.scrollTop = startScrollTop - dy;
+        });
+
+        window.addEventListener('pointerup', () => {
+          if (!isDown) return;
+          isDown = false;
+          container.classList.remove('is-dragging');
+          setTimeout(() => { moved = false; }, 60);
+        });
+
+        return {
+          didDrag: () => moved
+        };
+      }
+
+      const examsScrollList = document.getElementById('examsScrollList');
+      const quickScrollList = document.getElementById('quickScrollList');
+      const examsScrollController = enableDragScroll(examsScrollList);
+      const quickScrollController = enableDragScroll(quickScrollList);
+
+      if (examsScrollList) {
+        examsScrollList.querySelectorAll('.notice-item').forEach((item) => {
+          item.addEventListener('pointerenter', (e) => {
+            if (!examsScrollController.didDrag()) {
+              showExamTooltip(item, e.clientX, e.clientY);
+            }
+          });
+          item.addEventListener('pointermove', (e) => {
+            if (!examsScrollController.didDrag()) {
+              positionTooltip(e.clientX, e.clientY);
+            }
+          });
+          item.addEventListener('pointerleave', hideTooltip);
+          item.addEventListener('click', (e) => {
+            if (!examsScrollController.didDrag()) {
+              e.stopPropagation();
+              showExamTooltip(item, e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+            }
+          });
+        });
+      }
+
+      if (quickScrollList) {
+        quickScrollList.querySelectorAll('.quick-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            if (quickScrollController.didDrag()) {
+              e.preventDefault();
+            }
+          });
+        });
+      }
+
+      /* ========================================================================
+         9. EVENTOS DE APERTURA/CIERRE DEL PANEL DE AJUSTES
+         ======================================================================== */
+      if (settingsToggleBtn && settingsPopover) {
+        settingsToggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          settingsPopover.classList.toggle('open');
+        });
+      }
+
+      if (settingsCloseBtn && settingsPopover) {
+        settingsCloseBtn.addEventListener('click', () => settingsPopover.classList.remove('open'));
+      }
+
+      document.addEventListener('pointerdown', (e) => {
+        if (settingsPopover && settingsPopover.classList.contains('open')) {
+          if (!e.target.closest('#settingsPopover') && !e.target.closest('#settingsToggleBtn')) {
+            settingsPopover.classList.remove('open');
+          }
+        }
+      });
+
+      /* ========================================================================
+         10. VENTANAS FLOTANTES: CALENDARIO (CON MODO PUNTOS) Y RELOJ
+         ======================================================================== */
+      const calendarOpenBtn = document.getElementById('calendarOpenBtn');
+      const calendarWindow = document.getElementById('calendarWindow');
+      const calendarFullscreenBtn = document.getElementById('calendarFullscreenBtn');
+      const calendarCloseBtn = document.getElementById('calendarCloseBtn');
+      const calPrevMonthBtn = document.getElementById('calPrevMonthBtn');
+      const calNextMonthBtn = document.getElementById('calNextMonthBtn');
+      const calMonthLabel = document.getElementById('calMonthLabel');
+      const calDaysGrid = document.getElementById('calDaysGrid');
+      const calDetailBar = document.getElementById('calDetailBar');
+
+      const clockOpenBtn = document.getElementById('clockOpenBtn');
+      const clockWindow = document.getElementById('clockWindow');
+      const clockFullscreenBtn = document.getElementById('clockFullscreenBtn');
+      const clockCloseBtn = document.getElementById('clockCloseBtn');
+
+      let topWindowZ = 84;
+      function bringWindowToFront(winEl) {
+        if (!winEl) return;
+        topWindowZ += 1;
+        winEl.style.zIndex = String(topWindowZ);
+      }
+
+      function setupWindowFullscreen(winEl, btnEl, onToggleCallback) {
+        if (!winEl || !btnEl) return;
+        const expandSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+        const restoreSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+
+        btnEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willMaximize = !winEl.classList.contains('is-maximized');
+          winEl.classList.toggle('is-maximized', willMaximize);
+          btnEl.innerHTML = willMaximize ? restoreSvg : expandSvg;
+          btnEl.title = willMaximize ? 'Restaurar ventana' : 'Pantalla completa';
+          btnEl.setAttribute('aria-label', btnEl.title);
+          bringWindowToFront(winEl);
+          if (typeof onToggleCallback === 'function') {
+            requestAnimationFrame(onToggleCallback);
+          }
+        });
+      }
+
+      let calViewYear = 2026;
+      let calViewMonth = 11; // 0=Ene .. 11=Dic
+      let selectedCalDateKey = '';
+
+      function getExamsFromDOM() {
+        const items = [];
+        const dotMap = {
+          'rgba(14, 165, 233, 0.34)': '#38bdf8',
+          'rgba(245, 158, 11, 0.32)': '#fbbf24',
+          'rgba(244, 114, 182, 0.34)': '#f472b6',
+          'rgba(99, 102, 241, 0.34)': '#818cf8',
+          'rgba(139, 92, 246, 0.34)': '#a78bfa'
+        };
+        document.querySelectorAll('#examsScrollList .notice-item').forEach((el) => {
+          const iso = el.dataset.date;
+          if (!iso) return;
+          const d = new Date(iso);
+          if (!Number.isNaN(d.getTime())) {
+            const bg = el.dataset.bg || 'rgba(14, 165, 233, 0.34)';
+            items.push({
+              el,
+              year: d.getFullYear(),
+              month: d.getMonth(),
+              day: d.getDate(),
+              acronym: el.dataset.acronym || 'Examen',
+              module: el.dataset.module || '1º SMR',
+              teacher: el.dataset.teacher || '',
+              dateLabel: el.dataset.dateLabel || '',
+              info: el.dataset.info || '',
+              bg,
+              border: el.dataset.border || 'rgba(125, 211, 252, 0.56)',
+              dotColor: dotMap[bg] || '#38bdf8'
+            });
+          }
+        });
+        return items;
+      }
+
+      function updateCalendarResponsiveMode() {
+        if (!calendarWindow) return;
+        const rect = calendarWindow.getBoundingClientRect();
+        const isSmallCal = rect.width < 560 || rect.height < 420;
+        calendarWindow.classList.toggle('is-dots-mode', isSmallCal);
+        calendarWindow.classList.toggle('is-compact-win', rect.width < 460);
+      }
+
+      function renderCalendarMonth() {
+        if (!calDaysGrid || !calMonthLabel) return;
+        const monthNames = [
+          'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+          'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+        ];
+        calMonthLabel.textContent = `${monthNames[calViewMonth]} ${calViewYear}`;
+
+        const firstDay = new Date(calViewYear, calViewMonth, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
+        const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+        const prevMonthDays = new Date(calViewYear, calViewMonth, 0).getDate();
+        const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+        const today = new Date();
+        const exams = getExamsFromDOM();
+        calDaysGrid.innerHTML = '';
+
+        for (let i = 0; i < totalCells; i++) {
+          const cell = document.createElement('div');
+          let cellYear = calViewYear;
+          let cellMonth = calViewMonth;
+          let cellDay = i - startOffset + 1;
+          let isOther = false;
+
+          if (cellDay <= 0) {
+            isOther = true;
+            cellDay = prevMonthDays + cellDay;
+            cellMonth = calViewMonth === 0 ? 11 : calViewMonth - 1;
+            if (calViewMonth === 0) cellYear -= 1;
+          } else if (cellDay > daysInMonth) {
+            isOther = true;
+            cellDay = cellDay - daysInMonth;
+            cellMonth = calViewMonth === 11 ? 0 : calViewMonth + 1;
+            if (calViewMonth === 11) cellYear += 1;
+          }
+
+          const isToday = (
+            cellYear === today.getFullYear() &&
+            cellMonth === today.getMonth() &&
+            cellDay === today.getDate()
+          );
+
+          const dayExams = exams.filter(
+            (ex) => ex.year === cellYear && ex.month === cellMonth && ex.day === cellDay
+          );
+          const dateKey = `${cellYear}-${cellMonth}-${cellDay}`;
+
+          cell.className = 'cal-day-cell'
+            + (isOther ? ' is-other-month' : '')
+            + (isToday ? ' is-today-cal' : '')
+            + (dayExams.length ? ' has-exam' : '')
+            + (selectedCalDateKey === dateKey ? ' is-selected-cal' : '');
+
+          cell.addEventListener('click', (e) => {
+            selectedCalDateKey = dateKey;
+            calDaysGrid.querySelectorAll('.cal-day-cell').forEach((c) => c.classList.remove('is-selected-cal'));
+            cell.classList.add('is-selected-cal');
+
+            const fullDateObj = new Date(cellYear, cellMonth, cellDay);
+            const prettyDay = fullDateObj.toLocaleDateString('es-ES', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric'
+            });
+            const prettyDayCap = prettyDay.charAt(0).toUpperCase() + prettyDay.slice(1);
+
+            if (calDetailBar) {
+              if (dayExams.length > 0) {
+                const summary = dayExams
+                  .map((ex) => `<strong>${ex.acronym.split('·')[0].trim()}</strong>: ${ex.info} (${ex.teacher})`)
+                  .join(' · ');
+                calDetailBar.innerHTML = `
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${summary}</span>
+                  <span style="flex-shrink:0;font-weight:700;color:var(--accent-cyan);text-transform:capitalize">${prettyDayCap}</span>
+                `;
+                showExamTooltip(dayExams[0].el, e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+              } else {
+                hideTooltip();
+                calDetailBar.innerHTML = `
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><strong>${prettyDayCap}</strong> · Sin exámenes ni tareas programadas</span>
+                  <span style="flex-shrink:0;font-weight:700;color:var(--text-muted)">1º SMR</span>
+                `;
+              }
+            }
+          });
+
+          const numRow = document.createElement('div');
+          numRow.className = 'cal-day-num';
+          numRow.innerHTML = `<span>${cellDay}</span>${isToday ? '<span class="cal-today-pill">HOY</span>' : ''}`;
+          cell.appendChild(numRow);
+
+          const stack = document.createElement('div');
+          stack.className = 'cal-events-stack';
+
+          dayExams.forEach((ex) => {
+            const chip = document.createElement('div');
+            chip.className = 'cal-exam-chip';
+            chip.style.setProperty('--chip-bg', ex.bg);
+            chip.style.setProperty('--chip-border', ex.border);
+            chip.style.setProperty('--chip-dot', ex.dotColor);
+            chip.textContent = `${ex.acronym.split('·')[0].trim()} · ${ex.info.replace(/^Examen\s*·\s*|^Tarea \/ Examen\s*·\s*|^Tarea \/ Presentación\s*·\s*/i, '')}`;
+
+            const updateDetail = () => {
+              selectedCalDateKey = dateKey;
+              calDaysGrid.querySelectorAll('.cal-day-cell').forEach((c) => c.classList.remove('is-selected-cal'));
+              cell.classList.add('is-selected-cal');
+              if (calDetailBar) {
+                calDetailBar.innerHTML = `
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><strong>${ex.module}</strong> · ${ex.info} (${ex.teacher})</span>
+                  <span style="flex-shrink:0;font-weight:700;color:var(--accent-cyan)">${ex.dateLabel}</span>
+                `;
+              }
+            };
+
+            chip.addEventListener('pointerenter', (e) => {
+              updateDetail();
+              showExamTooltip(ex.el, e.clientX, e.clientY);
+            });
+            chip.addEventListener('pointermove', (e) => positionTooltip(e.clientX, e.clientY));
+            chip.addEventListener('pointerleave', hideTooltip);
+            chip.addEventListener('click', (e) => {
+              e.stopPropagation();
+              updateDetail();
+              showExamTooltip(ex.el, e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+            });
+
+            stack.appendChild(chip);
+          });
+
+          cell.appendChild(stack);
+          calDaysGrid.appendChild(cell);
+        }
+
+        updateCalendarResponsiveMode();
+      }
+
+      if (calendarOpenBtn && calendarWindow) {
+        calendarOpenBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          renderCalendarMonth();
+          calendarWindow.classList.add('open');
+          bringWindowToFront(calendarWindow);
+          requestAnimationFrame(updateCalendarResponsiveMode);
+        });
+      }
+
+      if (calendarCloseBtn && calendarWindow) {
+        calendarCloseBtn.addEventListener('click', () => {
+          calendarWindow.classList.remove('open');
+          hideTooltip();
+        });
+      }
+
+      if (clockOpenBtn && clockWindow) {
+        clockOpenBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          updateLiveStatus();
+          clockWindow.classList.add('open');
+          bringWindowToFront(clockWindow);
+        });
+      }
+
+      if (clockCloseBtn && clockWindow) {
+        clockCloseBtn.addEventListener('click', () => {
+          clockWindow.classList.remove('open');
+        });
+      }
+
+      if (calPrevMonthBtn) {
+        calPrevMonthBtn.addEventListener('click', () => {
+          calViewMonth -= 1;
+          if (calViewMonth < 0) {
+            calViewMonth = 11;
+            calViewYear -= 1;
+          }
+          renderCalendarMonth();
+        });
+      }
+
+      if (calNextMonthBtn) {
+        calNextMonthBtn.addEventListener('click', () => {
+          calViewMonth += 1;
+          if (calViewMonth > 11) {
+            calViewMonth = 0;
+            calViewYear += 1;
+          }
+          renderCalendarMonth();
+        });
+      }
+
+      // Controlador universal para arrastrar y redimensionar desde los 8 bordes/esquinas en PC
+      function makeWindowDraggableAndResizable(winEl, minW, minH, onResizeCallback) {
+        if (!winEl) return;
+        const dragBar = winEl.querySelector('.win-header');
+
+        winEl.addEventListener('pointerdown', () => bringWindowToFront(winEl));
+
+        if (dragBar) {
+          let dragActive = false;
+          let dragStartX = 0;
+          let dragStartY = 0;
+          let winStartLeft = 0;
+          let winStartTop = 0;
+
+          dragBar.addEventListener('pointerdown', (e) => {
+            if (window.innerWidth <= 860 || winEl.classList.contains('is-maximized')) return;
+            if (e.target.closest('button')) return;
+            dragActive = true;
+            const rect = winEl.getBoundingClientRect();
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            winStartLeft = rect.left;
+            winStartTop = rect.top;
+            winEl.style.left = `${winStartLeft}px`;
+            winEl.style.top = `${winStartTop}px`;
+            winEl.classList.add('is-interacting');
+          });
+
+          window.addEventListener('pointermove', (e) => {
+            if (!dragActive) return;
+            const rect = winEl.getBoundingClientRect();
+            const maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
+            const maxTop = Math.max(8, window.innerHeight - rect.height - 8);
+            const nextLeft = Math.min(maxLeft, Math.max(8, winStartLeft + (e.clientX - dragStartX)));
+            const nextTop = Math.min(maxTop, Math.max(8, winStartTop + (e.clientY - dragStartY)));
+            winEl.style.left = `${nextLeft}px`;
+            winEl.style.top = `${nextTop}px`;
+          });
+
+          window.addEventListener('pointerup', () => {
+            if (!dragActive) return;
+            dragActive = false;
+            winEl.classList.remove('is-interacting');
+          });
+        }
+
+        let resizeDir = null;
+        let rStartX = 0;
+        let rStartY = 0;
+        let rStartW = 0;
+        let rStartH = 0;
+        let rStartLeft = 0;
+        let rStartTop = 0;
+
+        winEl.querySelectorAll('.win-resize-handle').forEach((handle) => {
+          handle.addEventListener('pointerdown', (e) => {
+            if (window.innerWidth <= 860 || winEl.classList.contains('is-maximized')) return;
+            e.preventDefault();
+            e.stopPropagation();
+            resizeDir = handle.dataset.resize;
+            const rect = winEl.getBoundingClientRect();
+            rStartX = e.clientX;
+            rStartY = e.clientY;
+            rStartW = rect.width;
+            rStartH = rect.height;
+            rStartLeft = rect.left;
+            rStartTop = rect.top;
+            winEl.style.left = `${rStartLeft}px`;
+            winEl.style.top = `${rStartTop}px`;
+            winEl.style.width = `${rStartW}px`;
+            winEl.style.height = `${rStartH}px`;
+            winEl.classList.add('is-interacting');
+            bringWindowToFront(winEl);
+          });
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!resizeDir) return;
+          const dx = e.clientX - rStartX;
+          const dy = e.clientY - rStartY;
+
+          let newLeft = rStartLeft;
+          let newTop = rStartTop;
+          let newW = rStartW;
+          let newH = rStartH;
+
+          if (resizeDir.includes('e')) {
+            const maxW = window.innerWidth - rStartLeft - 8;
+            newW = Math.min(maxW, Math.max(minW, rStartW + dx));
+          }
+          if (resizeDir.includes('s')) {
+            const maxH = window.innerHeight - rStartTop - 8;
+            newH = Math.min(maxH, Math.max(minH, rStartH + dy));
+          }
+          if (resizeDir.includes('w')) {
+            const maxRight = rStartLeft + rStartW;
+            const proposedLeft = Math.max(8, Math.min(maxRight - minW, rStartLeft + dx));
+            newLeft = proposedLeft;
+            newW = maxRight - proposedLeft;
+          }
+          if (resizeDir.includes('n')) {
+            const maxBottom = rStartTop + rStartH;
+            const proposedTop = Math.max(8, Math.min(maxBottom - minH, rStartTop + dy));
+            newTop = proposedTop;
+            newH = maxBottom - proposedTop;
+          }
+
+          winEl.style.left = `${newLeft}px`;
+          winEl.style.top = `${newTop}px`;
+          winEl.style.width = `${newW}px`;
+          winEl.style.height = `${newH}px`;
+
+          winEl.classList.toggle('is-compact-win', newW < 420);
+          if (typeof onResizeCallback === 'function') {
+            onResizeCallback(newW, newH);
+          }
+        });
+
+        window.addEventListener('pointerup', () => {
+          if (!resizeDir) return;
+          resizeDir = null;
+          winEl.classList.remove('is-interacting');
+        });
+      }
+
+      setupWindowFullscreen(calendarWindow, calendarFullscreenBtn, updateCalendarResponsiveMode);
+      setupWindowFullscreen(clockWindow, clockFullscreenBtn);
+
+      makeWindowDraggableAndResizable(calendarWindow, 240, 220, updateCalendarResponsiveMode);
+      makeWindowDraggableAndResizable(clockWindow, 230, 180);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (calendarWindow && calendarWindow.classList.contains('open')) {
+            calendarWindow.classList.remove('open');
+            hideTooltip();
+          }
+          if (clockWindow && clockWindow.classList.contains('open')) {
+            clockWindow.classList.remove('open');
+          }
+        }
+      });
+
+      renderDesktopWeek();
+      renderMobileDay(mobileSelectedDay);
+      updateLiveStatus();
+      setInterval(updateLiveStatus, 1000);
+    })();
+
+  document.getElementById('oldVersionBtn').addEventListener('click', function () {
+    // ⬇️ CAMBIA ESTA URL por la de tu versión antigua
+    window.location.href = 'index-antiguo.html';
+  });
+  </script>
+</body>
+</html>
