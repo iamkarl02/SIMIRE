@@ -11,6 +11,28 @@
     /* ==========================================================================
        1. VARIABLES LIQUID GLASS (MACOS / IOS 27) Y AJUSTE ESTRICTO 100DVH
        ========================================================================== */
+           /* FORZAR TAMAÑO GRANDE TIPO ZOOM 175% EN PC */
+    @media (min-width: 861px) {
+      html {
+        font-size: 140%; /* Esto simula el zoom del navegador */
+      }
+      body {
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+      }
+      .app-shell {
+        max-width: 100% !important;
+        width: 100% !important;
+        height: 100dvh !important;
+      }
+      /* Compactar la cabecera si se desborda por ser todo más grande */
+      .top-bar {
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+      }
+    }
+
     :root {
       --text-main: #ffffff;
       --text-soft: rgba(255, 255, 255, 0.90);
